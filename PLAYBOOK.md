@@ -17,6 +17,8 @@ Every video must have, at least as well as the reference:
 7. **Framing:** close-ups and medium shots dominate; faces and key details sit above the caption line.
 At step 7 (QA), open `docs/reference/minimum_standard_frames.jpg` and the tiled frames of the new video side by side with the Read tool. If any item above is weaker than the reference, fix and re-render before posting. If it still can't reach the bar, don't post — report what fell short.
 
+**Before writing stories, read `docs/learnings.md` (This week's brief + the current experiment) and apply it.** The weekly review (docs/REVIEW.md) updates it every Sunday afternoon.
+
 ## 0. Setup (5 min)
 ```
 cd <repo> && ./setup.sh          # deps, Kokoro voice model, fonts, sound kit

@@ -1,6 +1,8 @@
 # Weekly automated run: Creepy Studio horror channel
 
-You are running unattended for Eddie's faceless animated horror channel (YouTube channel id UCyENsjcdNaPAqG0yb1FVVnw, Instagram creepystudio124). Each week you make **one long-form animated video (12–15 min, 4 brand-new stories)** and **4 vertical Shorts (one per story)**, all on YouTube, upload them, and schedule them in Metricool. Nobody will answer questions: make reasonable choices, and if something essential fails, stop before posting anything broken and report.
+You are running unattended for Eddie's faceless animated horror channel (YouTube channel id UCyENsjcdNaPAqG0yb1FVVnw, Instagram creepystudio124). Each week you make **one long-form animated video (16–20 min, 4 brand-new stories)** and **4 vertical Shorts (one per story)**, all on YouTube, upload them, and schedule them in Metricool. Nobody will answer questions: make reasonable choices, and if something essential fails, stop before posting anything broken and report.
+
+**Read `docs/style-guide.md` first and follow it** (story structure, sound, visuals, titles, thumbnails copied from the top animated-horror channels).
 
 ## 0. Setup (5 min)
 ```
@@ -16,10 +18,11 @@ Engine: `engine/anim.py` (frame-by-frame SVG animation, character rig `person()`
 - Write 4 stories that differ from EVERY row in used-horror-ideas (setting, threat AND twist). Relatable everyday setting, first-person, fast escalation, a twist ending, one hidden clue. PG-13: no gore, sexual content, self-harm or content aimed at children.
 
 ## 2. Scripts + voices
-- Write `scripts.py` like the examples: INTRO (2 lines), A/B/C/D (~520–600 words each, 30–36 lines), OUTRO (1 comment question). Lines are `text` or `(text, pause)` or `(text, pause, speed)`. Use longer pauses before twists.
+- Write `scripts.py` like the examples: INTRO (2 lines), A/B/C/D (~650–800 words each, 38–48 lines, structure from docs/style-guide.md), OUTRO (1 comment question). Lines are `text` or `(text, pause)` or `(text, pause, speed)`. Use longer pauses before twists.
 - Vary narrators: am_michael, af_heart, bm_george (rotate per story).
 - `python3 scripts.py` then for each part: `python3 $STUDIO_ENGINE/voice2.py <name> <voice>` (writes <name>_voice.wav + <name>_times.json).
-- Total target: 12–15 min.
+- Total target: 16–20 min. Title format: `4 [Scary|Disturbing|Unsettling] [Everyday Place] Horror Stories Animated` (never "TRUE").
+- Sound is automatic in mix.py: original score ducked under the voice, tension swell + silence before each `bass` SFX line (or `SCARES=[...]`), warm voice processing. Put `(0, "sting", 0.8)` in the intro's and outro's SFX. Chapter cards get the sting automatically.
 
 ## 3. Animate (the main work)
 For each story write `story_<x>.py` with `RED` (scary phrases), `SHOTS` (one per 1–3 lines: `dict(line=i, draw=lambda t,T,c: ..., cam=(z0,cx0,cy0,z1,cx1,cy1), flash=bool, offset=s)`), `BED` and `SFX`.
@@ -48,11 +51,11 @@ Render one strong frame (single focal point, the scariest moment, high contrast)
 - `ffmpeg -v error -i long.mp4 -f null -` decodes cleanly; same for each short.
 - Loudness: long ≈ -16 LUFS, Shorts ≈ -14 LUFS, peak below -1 dBFS (`-af ebur128=peak=true`).
 - Tile 12 frames of the long video and 4 of each Short and LOOK at them: no blank/black stretches, captions readable, characters visible.
-- Long video 11–16 min; Shorts 40–58 s, 1080x1920.
+- Long video 15–21 min; Shorts 40–58 s, 1080x1920.
 If a check fails, fix and re-render that part. If it can't be fixed, post nothing and report.
 
 ## 8. Upload + schedule
-- GitHub refuses files over 100 MB: `../../tools/fit100.sh long.mp4 long_<slug>.mp4` (two-pass re-encode to ~92 MB only if needed; ~15 min).
+- GitHub refuses files over 100 MB: `../../tools/fit100.sh long.mp4 long_<slug>.mp4` (single-pass re-encode to ~92 MB only if needed; ~5 min).
 - File names without spaces: `long_<slug>.mp4`, `thumb_<slug>.jpg`, `short_<slug>_<n>.mp4`.
 - `../../tools/publish.sh <YYYY-MM-DD>-<slug> long_<slug>.mp4 thumb_<slug>.jpg short_<slug>_1.mp4 short_<slug>_2.mp4 short_<slug>_3.mp4 short_<slug>_4.mp4` → force-pushes them to the branch `media` (folder `<tag>/`, replacing last week's files) and prints raw.githubusercontent.com URLs (each should show 200/206). GitHub Releases are NOT allowed from this session type; don't use them.
 - Metricool copies each file to its own storage when the post is created, so overwriting the media branch next week is safe. Create all the week's posts in the same run, right after publishing.

@@ -16,8 +16,11 @@ Rule changes from 1 Feb 2027 (8,000 hours or 20M Shorts views) — check the cur
 5. **Ride the calendar**: seasonal themes (Christmas / summer holidays / Halloween / school terms), evergreen relatable places the rest of the time.
 6. **Every Short ends on a loop + a comment question** (first comment) to drive comments, which drive reach.
 
+## Data and tools
+- YouTube stats + comments: Windsor.ai for Social Media (connector youtube, account 155287). Trial plan: only the last 30 days of history; shared daily quota. When the trial ends, Eddie needs a paid Windsor plan or the reviews fall back to Metricool (which currently returns no YouTube stats).
+
 ## Eddie's jobs (things the tools can't do)
-- Reply to and heart comments in the first hour after a post (biggest growth lever we can't automate).
+- Comment replies are automated daily at ~17:13 via Windsor.ai (docs/comments-log.md). Eddie: heart the best comments and deal with anything the log flags.
 - Pin the first comment on each video.
 - One-off channel setup: banner, profile picture, channel description, playlists ("Horror Stories Animated", "Horror Shorts").
 - Keep YouTube, Metricool and GitHub logged in; read the Sunday reports.

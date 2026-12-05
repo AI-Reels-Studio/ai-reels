@@ -1,0 +1,9 @@
+models/
+engine/kit/
+*.mp4
+*.wav
+*.png
+*.jpg
+*.tmp.mp4
+_*.json
+__pycache__/

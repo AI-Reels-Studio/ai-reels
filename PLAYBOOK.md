@@ -1,0 +1,69 @@
+# Weekly automated run: Creepy Studio horror channel
+
+You are running unattended for Eddie's faceless animated horror channel (YouTube channel id UCyENsjcdNaPAqG0yb1FVVnw, Instagram creepystudio124). Each week you make **one long-form animated video (12–15 min, 4 brand-new stories)** and **3 vertical Shorts (from the 3 strongest stories)**, upload them, and schedule them in Metricool. Nobody will answer questions: make reasonable choices, and if something essential fails, stop before posting anything broken and report.
+
+## 0. Setup (5 min)
+```
+cd <repo> && ./setup.sh          # deps, Kokoro voice model, fonts, sound kit
+export STUDIO_ENGINE=$PWD/engine PYTHONPATH=$PWD/engine
+mkdir -p videos/<YYYY-MM-DD>-<slug> && cd videos/<YYYY-MM-DD>-<slug>
+```
+Engine: `engine/anim.py` (frame-by-frame SVG animation, character rig `person()`, camera, captions), `engine/env.py` (rooms, windows, lamps, couch, cage/parrot, shadow figure, phone UI), `engine/woods.py` (forest, trunks, tent, campfire, torch beams, deer, beard/hat props). Study `examples/deep_woods/` and `examples/dont_look_back/` first: copy their patterns.
+
+## 1. Pick the theme and 4 new stories
+- Read `docs/what-gets-views.md` (packaging rules, theme rotation, seasonal timing) and `docs/used-horror-ideas.md`.
+- Take the next theme in the rotation that fits the season (Dec: Christmas/Winter, then late Dec "Scariest of 2026").
+- Write 4 stories that differ from EVERY row in used-horror-ideas (setting, threat AND twist). Relatable everyday setting, first-person, fast escalation, a twist ending, one hidden clue. PG-13: no gore, sexual content, self-harm or content aimed at children.
+
+## 2. Scripts + voices
+- Write `scripts.py` like the examples: INTRO (2 lines), A/B/C/D (~520–600 words each, 30–36 lines), OUTRO (1 comment question). Lines are `text` or `(text, pause)` or `(text, pause, speed)`. Use longer pauses before twists.
+- Vary narrators: am_michael, af_heart, bm_george (rotate per story).
+- `python3 scripts.py` then for each part: `python3 $STUDIO_ENGINE/voice2.py <name> <voice>` (writes <name>_voice.wav + <name>_times.json).
+- Total target: 12–15 min.
+
+## 3. Animate (the main work)
+For each story write `story_<x>.py` with `RED` (scary phrases), `SHOTS` (one per 1–3 lines: `dict(line=i, draw=lambda t,T,c: ..., cam=(z0,cx0,cy0,z1,cx1,cy1), flash=bool, offset=s)`), `BED` and `SFX`.
+- Every shot must MOVE: walking, blinking (automatic), arms, head tilt, lip-flap on dialogue (`mouth=c.talk`), monsters approaching (`seg(t,a,b)`), lights flickering, weather, doors opening, camera push/pan.
+- Reuse kit pieces; build new set pieces for the new settings (keep the flat cartoon style: thick #100b14 outlines, flat colours, one light source).
+- **Always preview** before rendering: `python3 $STUDIO_ENGINE/preview.py story_<x> <x>` → open `prev_<x>.jpg` with the Read tool and fix anything unreadable (characters floating, faces behind captions, monster not visible, text overflow, things hidden by overlays). Captions sit at the bottom ~y 920–1040.
+- Intro (4 teaser shots, one per story) and outro (1 shot) modules like the examples.
+
+## 4. Render + sound
+```
+python3 $STUDIO_ENGINE/run.py story_a a && python3 $STUDIO_ENGINE/mix.py story_a a     # repeat for b, c, d, intro, outro
+python3 ../../tools/cards.py titles.json        # titles.json: [{"title":"...","bg_video":"_a_final.mp4","at":5}, ...]
+../../tools/assemble.sh long.mp4 _intro_final.mp4 card1.mp4 _a_final.mp4 card2.mp4 _b_final.mp4 card3.mp4 _c_final.mp4 card4.mp4 _d_final.mp4 _outro_final.mp4
+```
+assemble.sh prints each part's start time: use card1..card4 starts for chapters (first chapter 0:00 Intro).
+
+## 5. Three Shorts (the 3 strongest stories)
+- For each of the 3 strongest stories write `short_<x>/s_lines.json` (~110–130 words, hook first line ≤12 words, twist at the end, last line loops into the first) and a `story_short.py` that reuses that story's scene functions with portrait-friendly cams (see `examples/deep_woods/short/`). Add `HOOK = {"text": "2-4 WORDS", "red": ["WORD"], "seconds": 2.6}`.
+- Voice with speed ×0.97 (copy voice2.py and change `* 0.9` to `* 0.97`), then render portrait: `ANIM_PORTRAIT=1 python3 $STUDIO_ENGINE/run.py story_short s && python3 $STUDIO_ENGINE/mix.py story_short s`, then loudness -14: `ffmpeg -i _s_final.mp4 -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,alimiter=limit=0.84:level=0" -c:a aac -b:a 192k -movflags +faststart short_<x>.mp4`.
+- Shorts 40–58 s.
+
+## 6. Thumbnail
+Render one strong frame (single focal point, the scariest moment, high contrast) with `anim.frame_svg` + cairosvg to `thumb_frame.png`, then `python3 ../../tools/thumbnail.py thumb_frame.png thumbnail.jpg "WHITE WORDS" "RED WORDS"` (2–4 words total). Look at it with Read.
+
+## 7. Quality checks (must pass before posting)
+- `ffmpeg -v error -i long.mp4 -f null -` decodes cleanly; same for each short.
+- Loudness: long ≈ -16 LUFS, Shorts ≈ -14 LUFS, peak below -1 dBFS (`-af ebur128=peak=true`).
+- Tile 12 frames of the long video and 4 of each Short and LOOK at them: no blank/black stretches, captions readable, characters visible.
+- Long video 11–16 min; Shorts 40–58 s, 1080x1920.
+If a check fails, fix and re-render that part. If it can't be fixed, post nothing and report.
+
+## 8. Upload + schedule
+- File names without spaces: `long_<slug>.mp4`, `thumb_<slug>.jpg`, `short_<slug>_<x>.mp4`.
+- `../../tools/publish.sh <YYYY-MM-DD>-<slug> long_<slug>.mp4 thumb_<slug>.jpg short_<slug>_a.mp4 ...` → prints public URLs.
+- Schedule with Metricool `createScheduledPost`, blogId **7601775**, timezone Australia/Sydney, `autoPublish: true`, `draft: false`. Week after the run (run happens Sunday evening):
+  - Mon 16:00 Short 1 · **Wed 16:00 long video** · Thu 16:00 Short 2 · Fri 16:00 Short 3.
+  - Metricool Free allows **20 published posts per calendar month**. Before scheduling, count posts already published + scheduled this month (getScheduledPosts); if a new post would exceed 20, drop Instagram from the Shorts first, then the third Short. Never let the long video be the one that's dropped.
+  - Long video: providers `[{"network":"youtube"}]`, media `[long URL]`, `videoThumbnailUrl` = thumbnail URL (if Metricool rejects it with VIDEO_THUMBNAIL_NOT_APPLICABLE, retry without it), text = description, `youtubeData: {"title": ..., "type": "video", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "FILM_ANIMATION", "tags": [...]}`.
+  - Each Short: providers `[{"network":"youtube"},{"network":"instagram"}]`, media `[short URL]`, `youtubeData: {"title": "<≤50 chars, one emoji max>", "type": "short", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "FILM_ANIMATION"}`, `instagramData: {"type": "REEL", "showReelOnFeed": true, "isAiGenerated": true}`, `firstCommentText` = the pinned-comment question.
+  - Long description: a keyword-rich first line (setting + "horror stories animated"), an engagement question, chapters, "These stories are fictional. Animated horror stories.", 4–6 hashtags. Short descriptions: one teaser line + "Full video on the channel." + "This story is fictional." + #shorts #horror #scarystories.
+- After scheduling, call `getScheduledPosts` for the week and confirm all 5 posts are there.
+
+## 9. Record + report
+- Append the 4 new rows to `docs/used-horror-ideas.md`; add a line to `docs/log.md` (date, title, theme, 4 Short titles, release tag).
+- Commit and push the new `videos/<...>/` code (NOT the .mp4/.wav/.png files; .gitignore covers them) and the docs.
+- Final message (SendUserMessage): the week's titles and post times (1 long + 3 Shorts), the thumbnail, anything that went wrong. Keep it short and plain.
+- Also pull last week's numbers from Metricool (views, watch minutes, subscribers gained via getAnalyticsDataByMetrics, brand 7601775) and add one line to `docs/log.md`; if a theme clearly outperformed, prefer similar themes next week.

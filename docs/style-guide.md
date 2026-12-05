@@ -33,14 +33,18 @@ We copy the *conventions* that make the big channels work, never their character
 - SFX only on story events (knocks, doors, footsteps, phones). Max ~1 effect every 10 s. Never over a key word.
 - Ambience bed per setting (room / wind / hum / rain).
 
-**Visuals**
-- Same flat cartoon look every week (thick dark outlines, flat colours, one light source per scene, dark lower third for captions).
-- Something moves in every shot. Faces readable. Scare reveals get a white flash + push-in; use at most 3–4 flashes per story.
-- Night scenes still need a readable focal point (backlight the threat).
-- Captions: big bold white with red keywords (already in the engine).
+**Visuals (engine v2, see examples/style_demo/demo.py for a working reference)**
+- The engine now adds a film look to every frame (engine/look.py): colour grade, light pools, bloom, vignette, grain. Set `LOOK = "night"` (or day / dusk / interior / cctv / dread) at the top of each story module, and override per shot with `look=`. Use `"dread"` for the reveal shot.
+- **Light every night/indoor shot** with `lights=[(x, y, radius, colour, strength), ...]` (world coords, or a function of t). One main light source per shot (torch, lamp, phone screen, TV, moon, window), plus at most one weak fill. Darkness should hide things; the light shows the viewer where to look. Under-light faces with a torch/phone for fear.
+- **Shot grammar** (every story): roughly 25% wide establishing shots, 45% medium/close shots where the narrator is BIG (head + shoulders, `g(person(...), x, y, 1.8–2.4)`), 15% over-the-shoulder shots (`back=True`, character large in a lower corner, threat small in the distance), 15% inserts/close-ups (hands, phone screen, door handle, eyes). Never more than 2 wide shots in a row. Reaction close-up after every strange event.
+- **Depth**: every exterior uses `forest(..., fg=True)` or other dark foreground framing on at least a third of shots; characters get contact shadows automatically; put something in front of and behind the character.
+- Characters: new rig has bigger heads, shaded faces, eyebrows and expressive eyes. Use `face="worried"/"scared"/"angry"/"smile"/"sleep"` and `look=(x, y)` so the eyes point at the threat. Give the threat glowing eyes or a silhouette; reveal it slowly over 2–3 shots before the flash.
+- Something moves in every shot (walk, breathing, head tilt, light flicker, fog drift, camera push). Scare shots: `flash=True` (adds camera shake automatically), max 3–4 per story.
+- Night scenes must still have a readable focal point: check previews (preview.py now shows the final look) and raise `amb` (e.g. `look=dict(base="night", amb=0.55)`) if anything important is unreadable.
+- Captions: big bold white with red keywords (automatic).
 
 **Shorts**
 - 45–58 s, hook text on screen for the first 2.6 s, the story's single best moment, ending that loops to the start, the channel sting under the final hit.
 
 **Thumbnails**
-- The scariest moment, one focal point (the threat facing the viewer or the victim), high contrast, 2–4 words (white + one red), no arrows, no exaggerated mouths.
+- Render with `anim.render_frame` (so the thumbnail gets the same lighting/grade). The scariest moment, one focal point (the threat facing the viewer or the victim), high contrast, 2–4 words (white + one red), no arrows, no exaggerated mouths.

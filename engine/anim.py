@@ -76,6 +76,7 @@ def person(t=0, *, top="#3f7a4a", legs="#35466e", shoes="#ddd", skin=SKIN, hair=
         bob = -abs(math.sin(walk * math.pi * 2)) * 10
     br = (1 + 0.012 * math.sin(t * 2 * math.pi / 3.6)) if breathe else 1
     hip = -280 if not sit else -150
+    o += f'<ellipse cx="0" cy="6" rx="{110 if sit else 92}" ry="16" fill="#000" opacity="0.30"/>'
     # legs
     if sit:
         o += R(-62, -190, 54, 120, legs, SW, 12) + R(8, -190, 54, 120, legs, SW, 12)
@@ -86,16 +87,20 @@ def person(t=0, *, top="#3f7a4a", legs="#35466e", shoes="#ddd", skin=SKIN, hair=
         if walk is not None:
             lf = max(0, math.sin(walk * math.pi * 2)) * 22; rf = max(0, -math.sin(walk * math.pi * 2)) * 22
         o += P(f"M-50,{hip} L-46,{-lf} L-6,{-lf} L-4,{hip} Z", legs) + P(f"M4,{hip} L6,{-rf} L46,{-rf} L50,{hip} Z", legs)
+        o += P(f"M30,{hip} L32,{-rf-4} L46,{-rf} L50,{hip} Z", "#000", 0, 'opacity="0.18" stroke="none"')
         o += E(-26, 2 - lf, 27, 11, shoes, 5) + E(26, 2 - rf, 27, 11, shoes, 5)
     ty = (-500 if not sit else -370)
     body = ""
     body += P(f"M-78,{ty} Q-92,{ty+130} -72,{hip+10} L72,{hip+10} Q92,{ty+130} 78,{ty} Q0,{ty-25} -78,{ty} Z", top)
+    body += P(f"M50,{ty-4} Q86,{ty+130} 60,{hip+10} L72,{hip+10} Q92,{ty+130} 78,{ty} Z", "#000", 0, 'opacity="0.20" stroke="none"')
+    body += P(f"M-30,{ty-14} L0,{ty+26} L30,{ty-14}", "none", 5)
+    body += f'<path d="M-62,{hip+2} L62,{hip+2}" stroke="{OL}" stroke-width="5" opacity="0.5"/>'
     if hood:
         body += P(f"M-40,{ty+2} Q0,{ty+40} 40,{ty+2}", "none", 5)
     # arms (shoulders)
     sy = ty + 22
     lpts = arm_pts(-70, sy, la[0], la[1], -1); rpts = arm_pts(70, sy, ra[0], ra[1], 1)
-    arms = limb(lpts, top) + C(*lpts[2], 16, skin, 5) + limb(rpts, top) + C(*rpts[2], 16, skin, 5)
+    arms = limb(lpts, top, 28) + C(*lpts[2], 19, skin, 5) + limb(rpts, top, 28) + C(*rpts[2], 19, skin, 5)
     # head
     hy = ty - 75
     head = ""
@@ -107,7 +112,10 @@ def person(t=0, *, top="#3f7a4a", legs="#35466e", shoes="#ddd", skin=SKIN, hair=
     else:
         if style == "pony": head += P(f"M40,{hy-40} Q100,{hy-30} 80,{hy+60} Q66,{hy+20} 46,{hy} Z", hair)
         if style == "bun": head += C(0, hy - 76, 30, hair)
+        head += C(-64, hy + 10, 13, skin, 5) + C(64, hy + 10, 13, skin, 5)
         head += C(0, hy, 66, skin)
+        head += P(f"M8,{hy-65} A66,66 0 0 1 8,{hy+65} A46,66 0 0 0 8,{hy-65} Z", "#000", 0, 'opacity="0.13" stroke="none"')
+        head += E(-34, hy + 28, 11, 6, "#ff8a7a", 0, 'opacity="0.25" stroke="none"')
         if style in ("short", "pony", "long", "bun", "bob"):
             head += P(f"M-68,{hy+(50 if style=='bob' else 2)} Q-66,{hy-74} 0,{hy-74} Q66,{hy-74} 68,{hy+(50 if style=='bob' else 2)} "
                       f"Q50,{hy-34} 10,{hy-38} Q-40,{hy-36} -68,{hy+(50 if style=='bob' else 2)} Z", hair)
@@ -116,19 +124,22 @@ def person(t=0, *, top="#3f7a4a", legs="#35466e", shoes="#ddd", skin=SKIN, hair=
         # face
         lx, ly = look
         ey = hy + 8
-        if blink(t, blinkseed) > 0:
-            head += P(f"M-32,{ey} q10,5 20,0 M12,{ey} q10,5 20,0", "none", 5)
-        elif face == "scared":
-            head += E(-22, ey - 2, 13, 15, "#fff", 4) + E(22, ey - 2, 13, 15, "#fff", 4)
-            head += C(-22 + lx * 5, ey + ly * 5, 4.5, OL, 0) + C(22 + lx * 5, ey + ly * 5, 4.5, OL, 0)
-            head += P(f"M-38,{hy-18} L-12,{hy-24} M38,{hy-18} L12,{hy-24}", "none", 4)
-        elif face == "sleep":
-            head += P(f"M-32,{ey} q10,6 20,0 M12,{ey} q10,6 20,0", "none", 5)
+        bro = {"scared": (-16, -5), "worried": (-6, -9), "angry": (8, 10), "sleep": (0, 0)}.get(face, (0, 0))  # (raise, inner tilt)
+        if blink(t, blinkseed) > 0 or face == "sleep":
+            head += P(f"M-38,{ey+2} q14,8 28,0 M10,{ey+2} q14,8 28,0", "none", 5)
         else:
-            head += E(-22 + lx * 4, ey + ly * 4, 7, 9, OL, 0) + E(22 + lx * 4, ey + ly * 4, 7, 9, OL, 0)
-            head += C(-20 + lx * 4, ey - 3 + ly * 4, 2.2, "#fff", 0) + C(24 + lx * 4, ey - 3 + ly * 4, 2.2, "#fff", 0)
-            if face == "worried":
-                head += P(f"M-36,{hy-14} L-12,{hy-6} M36,{hy-14} L12,{hy-6}", "none", 4)
+            ew, eh, pr = (16, 19, 6.5) if face == "scared" else (14, 16, 8)
+            for sx in (-1, 1):
+                exx = sx * 24
+                head += E(exx, ey, ew, eh, "#fbf7f0", 4)
+                px, py = exx + lx * 6, ey + ly * 6 + 1
+                head += C(px, py, pr, "#2a1c18", 0) + C(px, py, pr * 0.45, OL, 0) + C(px + 2.5, py - 3, 2.4, "#fff", 0)
+                if face != "scared":  # upper lid gives a calmer, more natural look
+                    head += P(f"M{exx-ew-2},{ey-9} Q{exx},{ey-eh-6} {exx+ew+2},{ey-9} Q{exx},{ey-eh+1} {exx-ew-2},{ey-9} Z", skin, 0, 'stroke="none"')
+                    head += P(f"M{exx-ew},{ey-9} Q{exx},{ey-eh-1} {exx+ew},{ey-9}", "none", 4)
+        by = hy - 23 + bro[0]
+        head += P(f"M-40,{by+bro[1]*-0.2} Q-26,{by-7} -11,{by+bro[1]} M40,{by+bro[1]*-0.2} Q26,{by-7} 11,{by+bro[1]}", "none", 6, f'stroke="{hair}"')
+        head += P(f"M3,{hy+16} q7,8 -3,12", "none", 4)
         if glasses:
             head += C(-22, ey, 17, "none", 4) + C(22, ey, 17, "none", 4) + f'<line x1="-5" y1="{ey}" x2="5" y2="{ey}" stroke="{OL}" stroke-width="4"/>'
         my = hy + 38
@@ -146,11 +157,12 @@ def person(t=0, *, top="#3f7a4a", legs="#35466e", shoes="#ddd", skin=SKIN, hair=
             head += P(f"M-68,{hy-22} Q-62,{hy-86} 0,{hy-86} Q62,{hy-86} 68,{hy-22} Z", cap)
             head += P(f"M-68,{hy-24} L100,{hy-24} Q90,{hy-6} 40,{hy-10} L-68,{hy-14} Z", cap)
     neck_y = ty - 5
-    headg = f'<g transform="rotate({tilt:.2f} 0 {neck_y})">{head}</g>'
+    HS = 1.2
+    headg = f'<g transform="rotate({tilt:.2f} 0 {neck_y}) translate(0,{neck_y}) scale({HS}) translate(0,{-neck_y})">{head}</g>'
     torso = f'<g transform="translate(0,{ty+100}) scale(1,{br:.4f}) translate(0,{-(ty+100)})">{body}</g>'
     backhair = ""
     if style == "long" and not back:
-        backhair = f'<g transform="rotate({tilt:.2f} 0 {neck_y})">' + P(f"M-70,{hy-10} Q-84,{hy+100} -66,{hy+140} L66,{hy+140} Q84,{hy+100} 70,{hy-10} Z", hair) + '</g>'
+        backhair = f'<g transform="rotate({tilt:.2f} 0 {neck_y}) translate(0,{neck_y}) scale(1.2) translate(0,{-neck_y})">' + P(f"M-70,{hy-10} Q-84,{hy+100} -66,{hy+140} L66,{hy+140} Q84,{hy+100} 70,{hy-10} Z", hair) + '</g>'
     o += backhair
     if back:
         o += torso + headg + arms
@@ -220,7 +232,7 @@ VIG = ('<radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="60%" st
        '<stop offset="100%" stop-color="#000" stop-opacity="0.7"/></radialGradient>')
 
 
-def frame_svg(body, cam, t, T, caps, red, flash=0.0, defs="", tg=None, hook=None):
+def cam_xform(cam, t, T):
     z0, cx0, cy0, z1, cx1, cy1 = cam
     k = ease(t / T) if T > 0 else 0
     z = lerp(z0, z1, k); cx = lerp(cx0, cx1, k); cy = lerp(cy0, cy1, k)
@@ -232,11 +244,29 @@ def frame_svg(body, cam, t, T, caps, red, flash=0.0, defs="", tg=None, hook=None
     else:
         zz = z
         cx = clamp(cx, 960 / z, W - 960 / z); cy = clamp(cy, 540 / z, H - 540 / z)
+    return zz, cx, cy
+
+
+def frame_svg(body, cam, t, T, caps, red, flash=0.0, defs="", tg=None, hook=None, layer="all"):
+    """layer: 'all' (old behaviour), 'scene' (no captions/hook/flash, no vignette; the look pass adds it), 'overlay' (captions+hook+flash only, transparent)."""
+    zz, cx, cy = cam_xform(cam, t, T)
+    if layer == "overlay":
+        s = f'<svg xmlns="http://www.w3.org/2000/svg" width="{OW}" height="{OH}" viewBox="0 0 {OW} {OH}">'
+        if flash > 0: s += f'<rect width="{OW}" height="{OH}" fill="#fff" opacity="{flash:.3f}"/>'
+        return _overlay(s, t, tg, caps, red, hook)
+    if layer == "scene":
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{OW}" height="{OH}" viewBox="0 0 {OW} {OH}"><defs>{defs}</defs>'
+                f'<rect width="{OW}" height="{OH}" fill="#000"/>'
+                f'<g transform="translate({OW/2},{OH/2}) scale({zz:.4f}) translate({-cx:.1f},{-cy:.1f})">{body}</g></svg>')
     s = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{OW}" height="{OH}" viewBox="0 0 {OW} {OH}"><defs>{VIG}{defs}</defs>'
          f'<rect width="{OW}" height="{OH}" fill="#000"/>'
          f'<g transform="translate({OW/2},{OH/2}) scale({zz:.4f}) translate({-cx:.1f},{-cy:.1f})">{body}</g>'
          f'<rect width="{OW}" height="{OH}" fill="url(#vig)"/>')
     if flash > 0: s += f'<rect width="{OW}" height="{OH}" fill="#fff" opacity="{flash:.3f}"/>'
+    return _overlay(s, t, tg, caps, red, hook)
+
+
+def _overlay(s, t, tg, caps, red, hook):
     tt = t if tg is None else tg
     if hook and tt < hook.get("seconds", 2.5):
         words = hook["text"].split(); size = 104
@@ -290,14 +320,53 @@ def render_story(mod, name, workers=2):
 class Ctx: pass
 
 
+_ovc = {}
+def svg_img(svg, mode="RGB"):
+    """SVG string -> PIL image straight from the cairo surface (no PNG encode/decode)."""
+    from cairosvg.surface import PNGSurface
+    from cairosvg.parser import Tree
+    from PIL import Image
+    s = PNGSurface(Tree(bytestring=svg.encode()), None, 96); s.cairo.flush()
+    im = Image.frombuffer("RGBA", (s.cairo.get_width(), s.cairo.get_height()), bytes(s.cairo.get_data()), "raw", "BGRa", 0, 1)
+    return im.convert("RGB") if mode == "RGB" else im
+
+
+def render_frame(mod, sh, t, Tt, ctx, caps, tg, frame=0, size=None):
+    """One finished frame as a PIL RGB image: scene SVG -> look pass (lights, grade, bloom, vignette, grain) -> captions on top."""
+    import cairosvg, io, look
+    from PIL import Image
+    body = sh["draw"](t, Tt, ctx)
+    cam = list(sh.get("cam", (1.0, 960, 540, 1.05, 960, 540)))
+    fl = clamp(1 - t / 0.25) * 0.9 if sh.get("flash") else 0.0
+    shk = sh.get("shake", 14 if sh.get("flash") else 0) * clamp(1 - t / 0.6)
+    if shk:  # camera shake on scares, decays over 0.6 s
+        dx, dy = noise(t * 9, 3) * shk, noise(t * 9, 7) * shk
+        cam[1] += dx; cam[4] += dx; cam[2] += dy; cam[5] += dy
+    cam = tuple(cam)
+    scene = frame_svg(body, cam, t, Tt, None, mod.RED, 0, getattr(mod, "DEFS", ""), tg, None, layer="scene")
+    img = svg_img(scene)
+    lights = sh.get("lights", None)
+    if callable(lights): lights = lights(t, Tt, ctx)
+    zz, cx, cy = cam_xform(cam, t, Tt)
+    img = look.apply(img, sh.get("look", getattr(mod, "LOOK", None)), lights, frame, (zz, cx, cy, OW, OH))
+    ov = frame_svg("", cam, t, Tt, caps, mod.RED, fl, "", tg, getattr(mod, "HOOK", None), layer="overlay")
+    if ov.count("<") > 2:
+        if ov not in _ovc:
+            if len(_ovc) > 64: _ovc.clear()
+            _ovc[ov] = svg_img(ov, "RGBA")
+        img = img.convert("RGBA"); img.alpha_composite(_ovc[ov]); img = img.convert("RGB")
+    if size: img = img.resize(size, Image.LANCZOS)
+    return img
+
+
 def worker(modname, name, f0, f1, wid):
-    import importlib, cairosvg
+    import importlib
     sys.path.insert(0, os.getcwd())
     mod = importlib.import_module(modname)
     meta = json.load(open(f"_{name}_meta.json"))
     starts = meta["starts"]; caps = meta["caps"]; times = meta["times"]; env = meta["env"]
     out = f"_{name}_part{wid}.mp4"; tmp = out.replace(".mp4", ".tmp.mp4")
-    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "png", "-i", "-",
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-framerate", str(FPS), "-i", "-",
                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(FPS), tmp], stdin=subprocess.PIPE)
     shots = mod.SHOTS
     for f in range(f0, f1):
@@ -308,11 +377,7 @@ def worker(modname, name, f0, f1, wid):
         ctx.line = max([k for k, (a, b) in enumerate(times) if a - 0.05 <= tg] or [0])
         ctx.speaking = any(a <= tg <= b + 0.05 for a, b in times)
         ctx.talk = ctx.amp if ctx.speaking else 0
-        body = sh["draw"](t, Tt, ctx)
-        fl = 0.0
-        if sh.get("flash"): fl = clamp(1 - t / 0.25) * 0.9
-        svg = frame_svg(body, sh.get("cam", (1.0, 960, 540, 1.05, 960, 540)), t, Tt, caps, mod.RED, fl, getattr(mod, "DEFS", ""), tg, getattr(mod, "HOOK", None))
-        ff.stdin.write(cairosvg.svg2png(bytestring=svg.encode()))
+        ff.stdin.write(render_frame(mod, sh, t, Tt, ctx, caps, tg, f).tobytes())
     ff.stdin.close(); ff.wait()
     os.replace(tmp, out)
 

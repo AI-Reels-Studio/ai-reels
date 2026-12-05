@@ -1,5 +1,5 @@
 # preview.py module name  -> contact sheet of the middle frame of every shot (+ times list optional)
-import sys, json, importlib, cairosvg, io
+import sys, json, importlib, io
 from PIL import Image
 sys.path.insert(0, '.')
 from anim import *
@@ -18,8 +18,7 @@ for i in sel:
     sh = mod.SHOTS[i]; Tt = starts[i+1]-starts[i]; t = Tt*0.6
     class Ctx: pass
     c = Ctx(); c.tg = starts[i]+t; c.amp = 0.6; c.line = sh["line"]; c.speaking = True; c.talk = 0.6
-    svg = frame_svg(sh["draw"](t, Tt, c), sh.get("cam", (1,960,540,1.05,960,540)), t, Tt, caps, mod.RED, 0, getattr(mod, "DEFS", ""), starts[i]+t)
-    ims.append(Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(), output_width=480, output_height=270))))
+    ims.append(render_frame(mod, sh, t, Tt, c, caps, starts[i]+t, i, (480, 270)))
 n = 5; sheet = Image.new("RGB", (480*n, 270*((len(ims)+n-1)//n)))
 for k, im in enumerate(ims): sheet.paste(im, ((k % n)*480, (k//n)*270))
 sheet.save(f"prev_{name}.jpg", quality=85); print("shots", len(mod.SHOTS), "dur", round(total,1))

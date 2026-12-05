@@ -5,13 +5,24 @@ def wall(col="#2a2d48", stripe="#262942", top=0, bottom=880):
     o = f'<rect x="-100" y="{top}" width="{W+200}" height="{bottom-top}" fill="{col}"/>'
     for i in range(-100, W + 100, 96):
         o += f'<rect x="{i}" y="{top}" width="36" height="{bottom-top}" fill="{stripe}"/>'
+    for k in range(9):  # faint wear / texture blotches
+        o += f'<ellipse cx="{(k*331)%W}" cy="{top+(k*197)%max(1,bottom-top)}" rx="{120+k*20}" ry="{60+k*9}" fill="#000" opacity="0.05"/>'
+    o += (f'<linearGradient id="wsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.45"/>'
+          f'<stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.22"/></linearGradient>'
+          f'<rect x="-100" y="{top}" width="{W+200}" height="{bottom-top}" fill="url(#wsh)"/>')
     return o
 
 
 def floor(top=880, col="#3a2a2a", line="#2c1f20"):
     o = f'<rect x="-100" y="{top}" width="{W+200}" height="{H-top+200}" fill="{col}"/>'
-    for i in range(5):
-        o += f'<line x1="-100" y1="{top+40+i*70}" x2="{W+100}" y2="{top+40+i*70}" stroke="{line}" stroke-width="5"/>'
+    for i in range(7):  # perspective boards: gaps widen toward the viewer
+        y = top + 18 + (i ** 1.5) * 26
+        o += f'<line x1="-100" y1="{y:.0f}" x2="{W+100}" y2="{y:.0f}" stroke="{line}" stroke-width="{3+i*0.8:.1f}"/>'
+    for k in range(14):
+        x = (k * 263) % W; y = top + 20 + (k * 89) % 160
+        o += f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y+40}" stroke="{line}" stroke-width="3" opacity="0.6"/>'
+    o += (f'<linearGradient id="fsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.35"/>'
+          f'<stop offset="0.35" stop-color="#000" stop-opacity="0"/></linearGradient><rect x="-100" y="{top}" width="{W+200}" height="{H-top+200}" fill="url(#fsh)"/>')
     return o + R(-110, top - 26, W + 220, 30, "#4a3b3d", 6)
 
 

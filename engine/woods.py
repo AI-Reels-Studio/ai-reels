@@ -1,4 +1,5 @@
 from env import *
+from scenery import *
 
 SKIES = {"day": ("#bcd6e8", "#e8efe0"), "dusk": ("#e98a5a", "#f2c890"), "night": ("#0b1226", "#18223e"), "dawn": ("#9aa8b8", "#d8d0c0")}
 LEAF = ["#d9a030", "#c9602a", "#e8c050", "#a8401e"]
@@ -11,7 +12,10 @@ def sky(mode):
 
 
 def trunk(x, y_top, y_bot, w, col="#4a3424", mark=None, drip=0.0, scratches=0.0, mark_col="#2f6fd6"):
-    o = P(f"M{x-w/2},{y_bot} L{x-w/2*0.85},{y_top} L{x+w/2*0.85},{y_top} L{x+w/2},{y_bot} Z", col)
+    o = P(f"M{x-w/2-w*0.35},{y_bot+4} Q{x-w/2},{y_bot-w*0.25} {x-w/2},{y_bot-w*0.6} L{x-w/2*0.85},{y_top} L{x+w/2*0.85},{y_top} "
+          f"L{x+w/2},{y_bot-w*0.6} Q{x+w/2},{y_bot-w*0.25} {x+w/2+w*0.35},{y_bot+4} Z", col)
+    o += f'<path d="M{x+w*0.18:.0f},{y_top} L{x+w/2*0.85:.0f},{y_top} L{x+w/2:.0f},{y_bot-w*0.6:.0f} Q{x+w/2:.0f},{y_bot-w*0.2:.0f} {x+w/2+w*0.3:.0f},{y_bot:.0f} L{x+w*0.25:.0f},{y_bot:.0f} Z" fill="#000" opacity="0.28"/>'
+    o += f'<path d="M{x-w*0.38:.0f},{y_top} L{x-w*0.40:.0f},{y_bot-w*0.5:.0f}" stroke="#ffffff" stroke-opacity="0.10" stroke-width="{max(3,w*0.08):.0f}"/>'
     for k in range(3):
         o += f'<path d="M{x-w*0.2+k*w*0.2:.0f},{y_bot-20} Q{x-w*0.25+k*w*0.2:.0f},{(y_top+y_bot)/2:.0f} {x-w*0.15+k*w*0.2:.0f},{y_top+30}" stroke="#00000033" stroke-width="4" fill="none"/>'
     if mark is not None:
@@ -39,21 +43,31 @@ def canopy(x, y, r, mode, seed=0):
     return o
 
 
-def forest(t, mode="day", fog=0.0, seed=0, marks=None, path=True, leaves=True, thick=False, ground=None, extra_trunks=()):
-    """layered forest. marks: dict trunk_index -> (mark_y, drip)"""
+def forest(t, mode="day", fog=0.0, seed=0, marks=None, path=True, leaves=True, thick=False, ground=None, extra_trunks=(), fg=False):
+    """layered forest with atmospheric depth. marks: dict trunk_index -> (mark_y, drip). fg=True adds dark foreground framing."""
+    import scenery as _sc
     o = sky(mode)
+    skb = SKIES[mode][1]
     if mode == "night":
-        o += "".join(f'<circle cx="{(k*173+seed*37) % 2000 - 40}" cy="{(k*97) % 380}" r="2" fill="#cfd8ff" opacity="0.6"/>' for k in range(30))
+        o += "".join(f'<circle cx="{(k*173+seed*37) % 2000 - 40}" cy="{(k*97) % 380}" r="{1.5 + (k % 3) * 0.8}" fill="#cfd8ff" opacity="{0.35 + (k % 4) * 0.15:.2f}"/>' for k in range(45))
+        o += glow(1500, 170, 260, "#bcd0ff", 0.35) + C(1500, 170, 46, "#e8ecff", 0) + C(1486, 160, 9, "#cfd6ee", 0) + C(1514, 186, 6, "#cfd6ee", 0)
+    else:
+        o += _sc.clouds("#ffffff" if mode != "dusk" else "#ffd8b0", 0.22, 150, seed, t)
     far = {"day": "#8aa08a", "dusk": "#8a5a4a", "night": "#0e1828", "dawn": "#8a96a0"}[mode]
-    for k in range(14):
-        x = -100 + k * 160 + (seed * 53) % 80
-        o += P(f"M{x-90},700 L{x},{300 + (k*37+seed*11) % 120} L{x+90},700 Z", far, 0)
+    o += _sc.conifer_line(600, 300, _sc.mix(far, skb, 0.55), seed + 3, 26)
+    o += _sc.conifer_line(690, 260, far, seed, 20)
     gcol = ground or {"day": "#7a6a3a", "dusk": "#5a4030", "night": "#141a16", "dawn": "#5a6050"}[mode]
-    o += R(-200, 660, W + 400, 700, gcol, 0)
+    o += _sc.ground(660, _sc.mix(gcol, "#000000", 0.35), _sc.mix(gcol, skb, 0.30), f"gr{mode}{seed}")
     if path:
-        o += P("M820,1300 Q900,900 940,700 L1000,700 Q1080,900 1240,1300 Z", {"day": "#a8905a", "dusk": "#7a5a3a", "night": "#20261e", "dawn": "#7a7a68"}[mode], 0)
+        pc = {"day": "#a8905a", "dusk": "#7a5a3a", "night": "#20261e", "dawn": "#7a7a68"}[mode]
+        o += P("M820,1300 Q900,900 940,700 L1000,700 Q1080,900 1240,1300 Z", pc, 0)
+        o += P("M880,1300 Q930,900 955,700 L985,700 Q1030,900 1120,1300 Z", _sc.mix(pc, "#ffffff", 0.08), 0)
+    o += _sc.rocks(760, 1060, _sc.mix(gcol, "#888888", 0.35), seed, 6)
+    o += _sc.tufts(700, 1080, _sc.mix(gcol, "#000000", 0.25), seed, 30, t)
     if fog > 0:
-        o += f'<rect x="-200" y="300" width="{W+400}" height="500" fill="#d8dce0" opacity="{0.5*fog:.2f}"/>'
+        o += (f'<linearGradient id="fogb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8dce0" stop-opacity="0"/>'
+              f'<stop offset="0.55" stop-color="#d8dce0" stop-opacity="{0.6*fog:.2f}"/><stop offset="1" stop-color="#d8dce0" stop-opacity="0"/></linearGradient>'
+              f'<rect x="-200" y="300" width="{W+400}" height="560" fill="url(#fogb)"/>')
     trunks = [(-40, 140), (260, 90), (520, 60), (700, 40), (1240, 45), (1420, 70), (1680, 100), (1960, 150)]
     if thick: trunks += [(110, 60), (880, 30), (1100, 30), (1820, 70)]
     trunks += list(extra_trunks)
@@ -74,6 +88,7 @@ def forest(t, mode="day", fog=0.0, seed=0, marks=None, path=True, leaves=True, t
             fx = ((k * 600 + t * 25 * (1 + k % 2)) % 2800) - 400
             o += E(fx, 760 + k * 60, 520, 70, "#e8ecef", 0, f'opacity="{0.25*fog:.2f}"')
     if mode == "night": o += dark(0.15)
+    if fg: o += fg_frame("#060508", t)
     return o
 
 

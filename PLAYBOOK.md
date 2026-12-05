@@ -26,6 +26,7 @@ Engine: `engine/anim.py` (frame-by-frame SVG animation, character rig `person()`
 
 ## 3. Animate (the main work)
 For each story write `story_<x>.py` with `RED` (scary phrases), `SHOTS` (one per 1–3 lines: `dict(line=i, draw=lambda t,T,c: ..., cam=(z0,cx0,cy0,z1,cx1,cy1), flash=bool, offset=s)`), `BED` and `SFX`.
+- **Visual style: follow the Visuals section of docs/style-guide.md** (LOOK + lights on every dark shot, shot grammar with big close-ups and over-the-shoulder shots, foreground framing). Copy patterns from `examples/style_demo/demo.py`.
 - Every shot must MOVE: walking, blinking (automatic), arms, head tilt, lip-flap on dialogue (`mouth=c.talk`), monsters approaching (`seg(t,a,b)`), lights flickering, weather, doors opening, camera push/pan.
 - Reuse kit pieces; build new set pieces for the new settings (keep the flat cartoon style: thick #100b14 outlines, flat colours, one light source).
 - **Always preview** before rendering: `python3 $STUDIO_ENGINE/preview.py story_<x> <x>` → open `prev_<x>.jpg` with the Read tool and fix anything unreadable (characters floating, faces behind captions, monster not visible, text overflow, things hidden by overlays). Captions sit at the bottom ~y 920–1040.
@@ -45,7 +46,7 @@ assemble.sh prints each part's start time: use card1..card4 starts for chapters 
 - Shorts 40–58 s.
 
 ## 6. Thumbnail
-Render one strong frame (single focal point, the scariest moment, high contrast) with `anim.frame_svg` + cairosvg to `thumb_frame.png`, then `python3 ../../tools/thumbnail.py thumb_frame.png thumbnail.jpg "WHITE WORDS" "RED WORDS"` (2–4 words total). Look at it with Read.
+Render one strong frame (single focal point, the scariest moment, high contrast) with `anim.render_frame(mod, shot, t, T, ctx, None, t).save('thumb_frame.png')`, then `python3 ../../tools/thumbnail.py thumb_frame.png thumbnail.jpg "WHITE WORDS" "RED WORDS"` (2–4 words total). Look at it with Read.
 
 ## 7. Quality checks (must pass before posting)
 - `ffmpeg -v error -i long.mp4 -f null -` decodes cleanly; same for each short.

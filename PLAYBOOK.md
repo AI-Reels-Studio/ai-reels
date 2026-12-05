@@ -19,6 +19,8 @@ At step 7 (QA), open `docs/reference/minimum_standard_frames.jpg` and the tiled 
 
 **Before writing stories, read `docs/learnings.md` (This week's brief + the current experiment) and apply it.** The weekly review (docs/REVIEW.md) updates it every Sunday afternoon.
 
+**Growth rules (docs/GROWTH.md):** every Short gets `firstCommentText` = a short either/or question about the story (e.g. "Would you have kept driving? Yes or no 👇"), and its description ends with "Full 4-story compilation on the channel every Wednesday." The long video's first comment asks which story was scariest (1, 2, 3 or 4).
+
 ## 0. Setup (5 min)
 ```
 cd <repo> && ./setup.sh          # deps, Kokoro voice model, fonts, sound kit

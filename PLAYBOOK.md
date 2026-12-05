@@ -8,7 +8,7 @@ You are running unattended for Eddie's faceless animated horror channel (YouTube
 ## MINIMUM QUALITY BAR (set by Eddie, 2026-12-05) — applies to EVERY video, long-form and Shorts
 The car wash Short v4 (`examples/shorts/carwash4`, frames in `docs/reference/minimum_standard_frames.jpg`) is the **lowest acceptable standard**. Nothing below it gets posted.
 Every video must have, at least as well as the reference:
-1. **Narration in the v4 style:** full natural sentences, hook line first, ordinary set-up, escalating beats, pause before the twist, short final line (Shorts loop back to line 1). No choppy fragment lists, no cold-open re-cuts.
+1. **Narration:** follow the current narration rules in docs/style-guide.md (default = the v4 style: full natural sentences, hook line first, building tension, short final line). The weekly review may evolve this based on results; always use the latest version.
 2. **Character rig v2** (big-head cartoon, cel shading, rim light, expressive eyes and brows) — never `person_v1`.
 3. **Depth:** most shots return `(background, foreground)` so backgrounds are camera-blurred and characters are sharp.
 4. **Lighting:** a `LOOK` mood on every story and `lights=` on every dark shot; nothing murky (Shorts `amb` ≥ 0.5).

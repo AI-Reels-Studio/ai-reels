@@ -10,7 +10,7 @@ We copy the *conventions* that make the big channels work, never their character
 - Thumbnails: one focal point, high contrast, implied action. Avoid "horror bait" (giant open mouths, red arrows, buzzwords like "shocking").
 
 ## Minimum standard
-The car wash Short v4 (examples/shorts/carwash4, docs/reference/minimum_standard_frames.jpg) is the minimum quality for ALL videos, long-form and Shorts: narration style, characters, depth blur, lighting, detailed monsters, framing. See the checklist at the top of PLAYBOOK.md.
+The car wash Short v4 (examples/shorts/carwash4, docs/reference/minimum_standard_frames.jpg) is the minimum VISUAL quality for ALL videos, long-form and Shorts: characters, depth blur, lighting, detailed monsters, framing. See the checklist at the top of PLAYBOOK.md.
 
 ## Our rules (apply every week)
 **Format**
@@ -50,7 +50,7 @@ The car wash Short v4 (examples/shorts/carwash4, docs/reference/minimum_standard
 - Night scenes must still have a readable focal point: check previews (preview.py now shows the final look) and raise `amb` (e.g. `look=dict(base="night", amb=0.55)`) if anything important is unreadable.
 - Captions: big bold white with red keywords (automatic).
 
-**Shorts (reference: examples/shorts/carwash4 — Eddie approved this narration style over the faster "cold open" cut)**
+**Shorts (reference: examples/shorts/carwash4). Narration below is the current default; the weekly review may change it based on results (Eddie disliked the choppy "cold open" cut on 2026-12-05, so only retry that with strong evidence).**
 - **Length 38–50 s**, about 95–110 words: a complete little story in full, natural sentences (no choppy fragment lists).
 - **Line 1 = hook:** the strangest specific detail, said plainly (e.g. "The handprint appeared halfway through the car wash."). Then step back to the ordinary set-up, escalate one beat at a time, pause before the twist, and finish on a short line that loops back into line 1.
 - Hook text on screen for the first ~2.6 s asks the question (e.g. "WHOSE HAND IS THAT?").

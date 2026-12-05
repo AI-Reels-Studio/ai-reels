@@ -4,10 +4,9 @@ Goal: learn from real numbers every week and feed the lessons into next week's v
 
 ## Fixed decisions (never change these, whatever the data says)
 - Minimum quality bar = car wash Short v4 (see PLAYBOOK.md). Quality can only go UP.
-- Narration style of v4 (full natural sentences, hook line first, building tension, short final line). No choppy "cold open" cuts.
 - Fully animated, original stories; never repeat docs/used-horror-ideas.md; PG-13; AI/synthetic flagged; not made for kids; titles never say "TRUE".
 - Never use OpenArt. YouTube only. Exactly the 20 free Metricool posts per month (tools/quota.py).
-Anything else (themes, settings, threat types, hooks, titles, thumbnails, story length within the rules, pacing, music level, shot mix, posting time within quota) may be tuned.
+Anything else may be tuned with evidence, **including the narration style** (v4's style is the starting default; test changes as experiments and tell Eddie in the report when it changes). Tunable: themes, settings, threat types, hooks, titles, thumbnails, story length within the rules, pacing, music level, shot mix, posting time within quota) may be tuned.
 
 ## Steps
 1. **Pull data** from Metricool (brand 7601775, timezone Australia/Sydney) for the last 28 days and the last 7 days:

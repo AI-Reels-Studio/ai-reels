@@ -43,8 +43,16 @@ We copy the *conventions* that make the big channels work, never their character
 - Night scenes must still have a readable focal point: check previews (preview.py now shows the final look) and raise `amb` (e.g. `look=dict(base="night", amb=0.55)`) if anything important is unreadable.
 - Captions: big bold white with red keywords (automatic).
 
-**Shorts**
-- 45–58 s, hook text on screen for the first 2.6 s, the story's single best moment, ending that loops to the start, the channel sting under the final hit.
+**Shorts (refined 2026-12-05 from research on the most-viewed Shorts/Reels/TikToks; reference: examples/shorts/carwash2)**
+- **Length 25–35 s** (about 60–75 words of narration at Short speed). The most-viewed Shorts are short (median ~22 s, 70% under 30 s); a story needs a little more, so cut everything that is not a beat.
+- **Payoff first:** the first frame is the scariest / strangest image of the story (cold open), with no intro. Spoken hook starts at 0.2 s and describes that image. The twist stays hidden.
+- **A face inside 3 s:** cut to the narrator's frightened face (big, lit) by ~1.7 s.
+- **A new visual every 2–3 s** (new shot or a strong push-in); split long lines into two shots with `offset=`.
+- **Works on mute:** every beat must be readable from the picture + 3-word captions alone. Mark the key nouns red.
+- **Loop:** the last line must flow into the first line (e.g. ends "Look at the windscreen." → restarts "There was a face on my windscreen."). No outro, no trailing silence (last pause ≤ 0.1 s).
+- **Readable, not murky:** Shorts use `LOOK = dict(base="night", amb=0.5+)`; the subject fills the frame (close-ups and medium shots, not wides).
+- Hook text (2–3 words, top of frame, first 2.2 s) names the setting or the question, not the twist.
+- One hidden clue early (rear window, mirror, reflection) for rewatches and comments.
 
 **Thumbnails**
 - Render with `anim.render_frame` (so the thumbnail gets the same lighting/grade). The scariest moment, one focal point (the threat facing the viewer or the victim), high contrast, 2–4 words (white + one red), no arrows, no exaggerated mouths.

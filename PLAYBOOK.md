@@ -41,9 +41,9 @@ python3 ../../tools/cards.py titles.json        # titles.json: [{"title":"...","
 assemble.sh prints each part's start time: use card1..card4 starts for chapters (first chapter 0:00 Intro).
 
 ## 5. Four Shorts (one per story)
-- For each story write `short_<x>/s_lines.json` (~110–130 words, hook first line ≤12 words, twist at the end, last line loops into the first) and a `story_short.py` that reuses that story's scene functions with portrait-friendly cams (see `examples/deep_woods/short/`). Add `HOOK = {"text": "2-4 WORDS", "red": ["WORD"], "seconds": 2.6}`.
+- For each story write `short_<x>/s_lines.json` (**~60–75 words, 25–35 s; follow the Shorts rules in docs/style-guide.md**: cold open on the scariest image, narrator's face by ~1.7 s, new visual every 2–3 s, last line loops into the first, see examples/shorts/carwash2) and a `story_short.py` that reuses that story's scene functions with portrait-friendly cams (see `examples/deep_woods/short/`). Add `HOOK = {"text": "2-4 WORDS", "red": ["WORD"], "seconds": 2.6}`.
 - Voice with speed ×0.97 (copy voice2.py and change `* 0.9` to `* 0.97`), then render portrait: `ANIM_PORTRAIT=1 python3 $STUDIO_ENGINE/run.py story_short s && python3 $STUDIO_ENGINE/mix.py story_short s`, then loudness -14: `ffmpeg -i _s_final.mp4 -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,alimiter=limit=0.84:level=0" -c:a aac -b:a 192k -movflags +faststart short_<x>.mp4`.
-- Shorts 40–58 s.
+- Shorts 25–35 s.
 
 ## 6. Thumbnail
 Render one strong frame (single focal point, the scariest moment, high contrast) with `anim.render_frame(mod, shot, t, T, ctx, None, t).save('thumb_frame.png')`, then `python3 ../../tools/thumbnail.py thumb_frame.png thumbnail.jpg "WHITE WORDS" "RED WORDS"` (2–4 words total). Look at it with Read.
@@ -52,7 +52,7 @@ Render one strong frame (single focal point, the scariest moment, high contrast)
 - `ffmpeg -v error -i long.mp4 -f null -` decodes cleanly; same for each short.
 - Loudness: long ≈ -16 LUFS, Shorts ≈ -14 LUFS, peak below -1 dBFS (`-af ebur128=peak=true`).
 - Tile 12 frames of the long video and 4 of each Short and LOOK at them: no blank/black stretches, captions readable, characters visible.
-- Long video 15–21 min; Shorts 40–58 s, 1080x1920.
+- Long video 15–21 min; Shorts 25–35 s, 1080x1920.
 If a check fails, fix and re-render that part. If it can't be fixed, post nothing and report.
 
 ## 8. Upload + schedule

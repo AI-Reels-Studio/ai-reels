@@ -18,7 +18,7 @@ for i in sel:
     sh = mod.SHOTS[i]; Tt = starts[i+1]-starts[i]; t = Tt*0.6
     class Ctx: pass
     c = Ctx(); c.tg = starts[i]+t; c.amp = 0.6; c.line = sh["line"]; c.speaking = True; c.talk = 0.6
-    ims.append(render_frame(mod, sh, t, Tt, c, caps, starts[i]+t, i, (480, 270)))
-n = 5; sheet = Image.new("RGB", (480*n, 270*((len(ims)+n-1)//n)))
-for k, im in enumerate(ims): sheet.paste(im, ((k % n)*480, (k//n)*270))
+    ims.append(render_frame(mod, sh, t, Tt, c, caps, starts[i]+t, i, (OW // 4, OH // 4)))
+n = 7 if OH > OW else 5; tw, th = OW // 4, OH // 4; sheet = Image.new("RGB", (tw*n, th*((len(ims)+n-1)//n)))
+for k, im in enumerate(ims): sheet.paste(im, ((k % n)*tw, (k//n)*th))
 sheet.save(f"prev_{name}.jpg", quality=85); print("shots", len(mod.SHOTS), "dur", round(total,1))

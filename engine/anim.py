@@ -172,14 +172,15 @@ def person(t=0, *, top="#3f7a4a", legs="#35466e", shoes="#ddd", skin=SKIN, hair=
 
 
 # ------------------------------------------------------------------ captions
-def chunk_line(text):
+def chunk_line(text, maxw=None):
+    maxw = maxw or (3 if PORT else 5)
     words = text.split(); out, cur = [], []
     for w in words:
         cur.append(w)
-        if (re.search(r"[.,!?:;]\"?$", w) and len(cur) >= 2) or len(cur) >= 5:
+        if (re.search(r"[.,!?:;]\"?$", w) and len(cur) >= 2) or len(cur) >= maxw:
             out.append(" ".join(cur)); cur = []
     if cur:
-        if out and len(cur) == 1: out[-1] += " " + cur[0]
+        if out and len(cur) == 1 and not PORT: out[-1] += " " + cur[0]
         else: out.append(" ".join(cur))
     return out
 

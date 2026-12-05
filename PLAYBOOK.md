@@ -1,6 +1,6 @@
 # Weekly automated run: Creepy Studio horror channel
 
-You are running unattended for Eddie's faceless animated horror channel (YouTube channel id UCyENsjcdNaPAqG0yb1FVVnw, Instagram creepystudio124). Each week you make **one long-form animated video (12–15 min, 4 brand-new stories)** and **3 vertical Shorts (from the 3 strongest stories)**, upload them, and schedule them in Metricool. Nobody will answer questions: make reasonable choices, and if something essential fails, stop before posting anything broken and report.
+You are running unattended for Eddie's faceless animated horror channel (YouTube channel id UCyENsjcdNaPAqG0yb1FVVnw, Instagram creepystudio124). Each week you make **one long-form animated video (12–15 min, 4 brand-new stories)** and **4 vertical Shorts (one per story)**, all on YouTube, upload them, and schedule them in Metricool. Nobody will answer questions: make reasonable choices, and if something essential fails, stop before posting anything broken and report.
 
 ## 0. Setup (5 min)
 ```
@@ -36,8 +36,8 @@ python3 ../../tools/cards.py titles.json        # titles.json: [{"title":"...","
 ```
 assemble.sh prints each part's start time: use card1..card4 starts for chapters (first chapter 0:00 Intro).
 
-## 5. Three Shorts (the 3 strongest stories)
-- For each of the 3 strongest stories write `short_<x>/s_lines.json` (~110–130 words, hook first line ≤12 words, twist at the end, last line loops into the first) and a `story_short.py` that reuses that story's scene functions with portrait-friendly cams (see `examples/deep_woods/short/`). Add `HOOK = {"text": "2-4 WORDS", "red": ["WORD"], "seconds": 2.6}`.
+## 5. Four Shorts (one per story)
+- For each story write `short_<x>/s_lines.json` (~110–130 words, hook first line ≤12 words, twist at the end, last line loops into the first) and a `story_short.py` that reuses that story's scene functions with portrait-friendly cams (see `examples/deep_woods/short/`). Add `HOOK = {"text": "2-4 WORDS", "red": ["WORD"], "seconds": 2.6}`.
 - Voice with speed ×0.97 (copy voice2.py and change `* 0.9` to `* 0.97`), then render portrait: `ANIM_PORTRAIT=1 python3 $STUDIO_ENGINE/run.py story_short s && python3 $STUDIO_ENGINE/mix.py story_short s`, then loudness -14: `ffmpeg -i _s_final.mp4 -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,alimiter=limit=0.84:level=0" -c:a aac -b:a 192k -movflags +faststart short_<x>.mp4`.
 - Shorts 40–58 s.
 
@@ -54,18 +54,18 @@ If a check fails, fix and re-render that part. If it can't be fixed, post nothin
 ## 8. Upload + schedule
 - GitHub refuses files over 100 MB: `../../tools/fit100.sh long.mp4 long_<slug>.mp4` (two-pass re-encode to ~92 MB only if needed; ~15 min).
 - File names without spaces: `long_<slug>.mp4`, `thumb_<slug>.jpg`, `short_<slug>_<n>.mp4`.
-- `../../tools/publish.sh <YYYY-MM-DD>-<slug> long_<slug>.mp4 thumb_<slug>.jpg short_<slug>_1.mp4 short_<slug>_2.mp4 short_<slug>_3.mp4` → force-pushes them to the branch `media` (folder `<tag>/`, replacing last week's files) and prints raw.githubusercontent.com URLs (each should show 200/206). GitHub Releases are NOT allowed from this session type; don't use them.
+- `../../tools/publish.sh <YYYY-MM-DD>-<slug> long_<slug>.mp4 thumb_<slug>.jpg short_<slug>_1.mp4 short_<slug>_2.mp4 short_<slug>_3.mp4 short_<slug>_4.mp4` → force-pushes them to the branch `media` (folder `<tag>/`, replacing last week's files) and prints raw.githubusercontent.com URLs (each should show 200/206). GitHub Releases are NOT allowed from this session type; don't use them.
 - Metricool copies each file to its own storage when the post is created, so overwriting the media branch next week is safe. Create all the week's posts in the same run, right after publishing.
-- Schedule with Metricool `createScheduledPost`, blogId **7601775**, timezone Australia/Sydney, `autoPublish: true`, `draft: false`. Week after the run (run happens Sunday evening):
-  - Mon 16:00 Short 1 · **Wed 16:00 long video** · Thu 16:00 Short 2 · Fri 16:00 Short 3.
-  - Metricool Free allows **20 published posts per calendar month**. Before scheduling, count posts already published + scheduled this month (getScheduledPosts); if a new post would exceed 20, drop Instagram from the Shorts first, then the third Short. Never let the long video be the one that's dropped.
+- Schedule with Metricool `createScheduledPost`, blogId **7601775**, timezone Australia/Sydney, `autoPublish: true`, `draft: false`. **YouTube only** (no Instagram: on Metricool Free every network counts as a separate post, and only YouTube helps monetisation).
+- **Use the full 20 posts a month, never more.** Build `used.json` = posts already published or scheduled per calendar month, counted per network (getScheduledPosts over this month and next month; count `len(providers)` for PUBLISHED/PENDING posts, skip failed). Then `python3 ../../tools/quota.py <next Monday YYYY-MM-DD> used.json` prints exactly which slots to fill: Wed 16:00 = long video, Mon/Tue/Thu/Fri 16:00 = Shorts (best days first: Thu, Fri, Tue, Mon). Normally that's all 5 slots; in months with 5 Wednesdays it drops a Short or two. Schedule exactly those slots, in story order (Short 1 = story with the strongest hook goes first on the earliest Short slot).
+- If a Short slot isn't used, keep that Short's file anyway (it stays in the media branch for the week).
   - Long video: providers `[{"network":"youtube"}]`, media `[long URL]`, `videoThumbnailUrl` = thumbnail URL (if Metricool rejects it with VIDEO_THUMBNAIL_NOT_APPLICABLE, retry without it), text = description, `youtubeData: {"title": ..., "type": "video", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "FILM_ANIMATION", "tags": [...]}`.
-  - Each Short: providers `[{"network":"youtube"},{"network":"instagram"}]`, media `[short URL]`, `youtubeData: {"title": "<≤50 chars, one emoji max>", "type": "short", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "FILM_ANIMATION"}`, `instagramData: {"type": "REEL", "showReelOnFeed": true, "isAiGenerated": true}`, `firstCommentText` = the pinned-comment question.
+  - Each Short: providers `[{"network":"youtube"}]`, media `[short URL]`, `youtubeData: {"title": "<≤50 chars, one emoji max>", "type": "short", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "FILM_ANIMATION"}`, `firstCommentText` = the pinned-comment question.
   - Long description: a keyword-rich first line (setting + "horror stories animated"), an engagement question, chapters, "These stories are fictional. Animated horror stories.", 4–6 hashtags. Short descriptions: one teaser line + "Full video on the channel." + "This story is fictional." + #shorts #horror #scarystories.
-- After scheduling, call `getScheduledPosts` for the week and confirm all 5 posts are there.
+- After scheduling, call `getScheduledPosts` for the week and confirm every planned post is there, and that no month goes over 20.
 
 ## 9. Record + report
 - Append the 4 new rows to `docs/used-horror-ideas.md`; add a line to `docs/log.md` (date, title, theme, 4 Short titles, release tag).
 - Commit and push the new `videos/<...>/` code (NOT the .mp4/.wav/.png files; .gitignore covers them) and the docs.
-- Final message (SendUserMessage): the week's titles and post times (1 long + 3 Shorts), the thumbnail, anything that went wrong. Keep it short and plain.
+- Final message (SendUserMessage): the week's titles and post times (1 long + up to 4 Shorts) and how many of the month's 20 posts are used, the thumbnail, anything that went wrong. Keep it short and plain.
 - Also pull last week's numbers from Metricool (views, watch minutes, subscribers gained via getAnalyticsDataByMetrics, brand 7601775) and add one line to `docs/log.md`; if a theme clearly outperformed, prefer similar themes next week.

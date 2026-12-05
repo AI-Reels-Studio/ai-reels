@@ -10,7 +10,7 @@
 - vidIQ (10.2M channels, 2026): median view and subscriber growth rose at every step up in uploads/month (<1, 1–3, 4–7, 8–11, 12+).
 - Metricool (799k videos, 2026): the Shorts feed drives most discovery; channels posting ~5 Shorts/month get 46% more views than average; a steady Shorts habit lines up with higher long-form views.
 - Long-form storytellers: 3–5 Shorts a week alongside long-form is a common recommendation.
-- **Our cadence: 1 long-form (12–15 min) + 4 Shorts every week (~20 uploads/month).** Long-form builds watch hours; Shorts bring discovery and subscribers.
+- **Our cadence: exactly 20 YouTube posts a month (Metricool Free cap; every network counts separately, so YouTube only).** Every Wednesday a long-form video (12–15 min); the rest go to Shorts on Mon/Tue/Thu/Fri (normally 4 a week, `tools/quota.py` trims in 5-Wednesday months). Long-form builds watch hours; Shorts bring discovery and subscribers.
 - Best times for this channel (Metricool): weekdays ~16:00 Sydney, peaks Wed/Thu; weekends weak.
 
 ## What the big channels show

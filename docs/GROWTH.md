@@ -17,7 +17,7 @@ Rule changes from 1 Feb 2027 (8,000 hours or 20M Shorts views) — check the cur
 6. **Every Short ends on a loop + a comment question** (first comment) to drive comments, which drive reach.
 
 ## Data and tools
-- YouTube stats + comments: Windsor.ai for Social Media (connector youtube, account 155287). Trial plan: only the last 30 days of history; shared daily quota. When the trial ends, Eddie needs a paid Windsor plan or the reviews fall back to Metricool (which currently returns no YouTube stats).
+- YouTube stats + comments: Windsor.ai for Social Media (connector youtube, account 155287). Trial plan: only the last 30 days of history; shared daily quota. Eddie does NOT want to pay for anything: never upgrade. When the trial ends, reviews use the free Metricool-only method in docs/REVIEW.md and comment replies pause (Eddie replies by hand when he can).
 
 ## Eddie's jobs (things the tools can't do)
 - Comment replies are automated daily at ~17:13 via Windsor.ai (docs/comments-log.md). Eddie: heart the best comments and deal with anything the log flags.

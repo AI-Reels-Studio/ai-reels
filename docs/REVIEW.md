@@ -8,6 +8,11 @@ Goal: learn from real numbers every week and feed the lessons into next week's v
 - Never use OpenArt. YouTube only. Exactly the 20 free Metricool posts per month (tools/quota.py).
 Anything else may be tuned with evidence, **including the narration style** (v4's style is the starting default; test changes as experiments and tell Eddie in the report when it changes). Tunable: themes, settings, threat types, hooks, titles, thumbnails, story length within the rules, pacing, music level, shot mix, posting time within quota) may be tuned.
 
+## Data sources (everything must stay FREE — Eddie won't pay for tools)
+- **Windsor.ai (free trial only):** per-video stats, retention, comments (connector "youtube", account 155287, last 30 days). Never upgrade or enter payment. When the trial ends it stops working — that's expected.
+- **Metricool Free (always available):** channel-wide daily numbers — YTEV01 subscribers, YTEV02 daily views, YTEV05/YTEV06 subs gained/lost (one row per day) — and the video list with publish times (YTVP17 title, YTVP02 published, over a wide date range). Per-video view fields come back empty on the free plan.
+- **Metricool-only method:** line up each day's channel views and subscribers gained against what was published that day and the 2 days after. A video "owns" the views of its first 72 h unless another post landed in that window (then split them evenly and mark it "shared"). Spikes (e.g. 3,688 views on 2026-11-11) point to the winner. Treat these as estimates; only promote a lesson to the rules after it shows up at least twice.
+
 ## Steps
 1. **Pull data** from Metricool (brand 7601775, timezone Australia/Sydney) for the last 28 days and the last 7 days:
    - per video (connector "all videos"): YTVV17 title, YTVV02 published, YTVV05 url, YTVV06 views, YTVV07 watch minutes, YTVV08 avg view duration, YTVV09 likes, YTVV11 comments, YTVV12 shares

@@ -52,8 +52,10 @@ Render one strong frame (single focal point, the scariest moment, high contrast)
 If a check fails, fix and re-render that part. If it can't be fixed, post nothing and report.
 
 ## 8. Upload + schedule
-- File names without spaces: `long_<slug>.mp4`, `thumb_<slug>.jpg`, `short_<slug>_<x>.mp4`.
-- `../../tools/publish.sh <YYYY-MM-DD>-<slug> long_<slug>.mp4 thumb_<slug>.jpg short_<slug>_a.mp4 ...` → prints public URLs.
+- GitHub refuses files over 100 MB: `../../tools/fit100.sh long.mp4 long_<slug>.mp4` (two-pass re-encode to ~92 MB only if needed; ~15 min).
+- File names without spaces: `long_<slug>.mp4`, `thumb_<slug>.jpg`, `short_<slug>_<n>.mp4`.
+- `../../tools/publish.sh <YYYY-MM-DD>-<slug> long_<slug>.mp4 thumb_<slug>.jpg short_<slug>_1.mp4 short_<slug>_2.mp4 short_<slug>_3.mp4` → pushes them to branch `media-<tag>` and prints raw.githubusercontent.com URLs (each should show 200/206). GitHub Releases are NOT allowed from this session type; don't use them.
+- Metricool copies each file to its own storage when the post is created, so later branch pruning is safe.
 - Schedule with Metricool `createScheduledPost`, blogId **7601775**, timezone Australia/Sydney, `autoPublish: true`, `draft: false`. Week after the run (run happens Sunday evening):
   - Mon 16:00 Short 1 · **Wed 16:00 long video** · Thu 16:00 Short 2 · Fri 16:00 Short 3.
   - Metricool Free allows **20 published posts per calendar month**. Before scheduling, count posts already published + scheduled this month (getScheduledPosts); if a new post would exceed 20, drop Instagram from the Shorts first, then the third Short. Never let the long video be the one that's dropped.

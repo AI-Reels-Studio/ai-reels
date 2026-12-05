@@ -4,6 +4,19 @@ You are running unattended for Eddie's faceless animated horror channel (YouTube
 
 **Read `docs/style-guide.md` first and follow it** (story structure, sound, visuals, titles, thumbnails copied from the top animated-horror channels).
 
+
+## MINIMUM QUALITY BAR (set by Eddie, 2026-12-05) — applies to EVERY video, long-form and Shorts
+The car wash Short v4 (`examples/shorts/carwash4`, frames in `docs/reference/minimum_standard_frames.jpg`) is the **lowest acceptable standard**. Nothing below it gets posted.
+Every video must have, at least as well as the reference:
+1. **Narration in the v4 style:** full natural sentences, hook line first, ordinary set-up, escalating beats, pause before the twist, short final line (Shorts loop back to line 1). No choppy fragment lists, no cold-open re-cuts.
+2. **Character rig v2** (big-head cartoon, cel shading, rim light, expressive eyes and brows) — never `person_v1`.
+3. **Depth:** most shots return `(background, foreground)` so backgrounds are camera-blurred and characters are sharp.
+4. **Lighting:** a `LOOK` mood on every story and `lights=` on every dark shot; nothing murky (Shorts `amb` ≥ 0.5).
+5. **Detailed threats:** monsters/figures shaded with texture and real features (sunken staring eyes, uneven teeth, hair, creases). Never a flat oval with dot eyes, never rows of identical square teeth.
+6. **Soft materials:** foam/smoke/fog/glow as gradient blobs; fabrics patterned.
+7. **Framing:** close-ups and medium shots dominate; faces and key details sit above the caption line.
+At step 7 (QA), open `docs/reference/minimum_standard_frames.jpg` and the tiled frames of the new video side by side with the Read tool. If any item above is weaker than the reference, fix and re-render before posting. If it still can't reach the bar, don't post — report what fell short.
+
 ## 0. Setup (5 min)
 ```
 cd <repo> && ./setup.sh          # deps, Kokoro voice model, fonts, sound kit
@@ -49,6 +62,7 @@ assemble.sh prints each part's start time: use card1..card4 starts for chapters 
 Render one strong frame (single focal point, the scariest moment, high contrast) with `anim.render_frame(mod, shot, t, T, ctx, None, t).save('thumb_frame.png')`, then `python3 ../../tools/thumbnail.py thumb_frame.png thumbnail.jpg "WHITE WORDS" "RED WORDS"` (2–4 words total). Look at it with Read.
 
 ## 7. Quality checks (must pass before posting)
+- **Compare against the MINIMUM QUALITY BAR** (top of this file) using `docs/reference/minimum_standard_frames.jpg`. Below the bar = fix or don't post.
 - `ffmpeg -v error -i long.mp4 -f null -` decodes cleanly; same for each short.
 - Loudness: long ≈ -16 LUFS, Shorts ≈ -14 LUFS, peak below -1 dBFS (`-af ebur128=peak=true`).
 - Tile 12 frames of the long video and 4 of each Short and LOOK at them: no blank/black stretches, captions readable, characters visible.

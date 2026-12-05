@@ -9,6 +9,9 @@ We copy the *conventions* that make the big channels work, never their character
 - Sound: a quiet ambient bed under the voice, effects only on meaningful story events, a short musical identity at the start and end, and never an impact on top of a key word. Slow narration with room for silence before a scare.
 - Thumbnails: one focal point, high contrast, implied action. Avoid "horror bait" (giant open mouths, red arrows, buzzwords like "shocking").
 
+## Minimum standard
+The car wash Short v4 (examples/shorts/carwash4, docs/reference/minimum_standard_frames.jpg) is the minimum quality for ALL videos, long-form and Shorts: narration style, characters, depth blur, lighting, detailed monsters, framing. See the checklist at the top of PLAYBOOK.md.
+
 ## Our rules (apply every week)
 **Format**
 - One long video a week, **16–20 minutes**: short cold-open intro (4 teaser shots), 4 stories of ~4–5 min each with chapter cards, short outro question.

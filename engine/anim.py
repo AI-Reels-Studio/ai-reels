@@ -65,7 +65,7 @@ def arm_pts(sx, sy, ang, bend, side, L1=105, L2=100):
     return [(sx, sy), (ex, ey), (hx, hy)]
 
 
-def person(t=0, *, top="#3f7a4a", legs="#35466e", shoes="#ddd", skin=SKIN, hair="#1f1714", style="short",
+def person_v1(t=0, *, top="#3f7a4a", legs="#35466e", shoes="#ddd", skin=SKIN, hair="#1f1714", style="short",
            face="neutral", mouth=0.0, look=(0, 0), blinkseed=0, la=(8, 10), ra=(8, 10), tilt=0.0, walk=None,
            back=False, sit=False, breathe=True, cap=None, glasses=False, hood=False, extra_front="", hand_items=""):
     """front/back view character ~600 tall (feet at origin).
@@ -171,6 +171,12 @@ def person(t=0, *, top="#3f7a4a", legs="#35466e", shoes="#ddd", skin=SKIN, hair=
     return f'<g transform="translate(0,{bob:.1f})">{o}{extra_front}{hand_items}</g>'
 
 
+def person(*a, **k):
+    """character rig v2 (engine/rig2.py). The old rig is person_v1."""
+    from rig2 import person as _p2
+    return _p2(*a, **k)
+
+
 # ------------------------------------------------------------------ captions
 def chunk_line(text, maxw=None):
     maxw = maxw or (3 if PORT else 5)
@@ -255,6 +261,10 @@ def frame_svg(body, cam, t, T, caps, red, flash=0.0, defs="", tg=None, hook=None
         s = f'<svg xmlns="http://www.w3.org/2000/svg" width="{OW}" height="{OH}" viewBox="0 0 {OW} {OH}">'
         if flash > 0: s += f'<rect width="{OW}" height="{OH}" fill="#fff" opacity="{flash:.3f}"/>'
         return _overlay(s, t, tg, caps, red, hook)
+    if layer in ("fg", "bg"):
+        bgrect = f'<rect width="{OW}" height="{OH}" fill="#000"/>' if layer == "bg" else ""
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{OW}" height="{OH}" viewBox="0 0 {OW} {OH}"><defs>{defs}</defs>{bgrect}'
+                f'<g transform="translate({OW/2},{OH/2}) scale({zz:.4f}) translate({-cx:.1f},{-cy:.1f})">{body}</g></svg>')
     if layer == "scene":
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{OW}" height="{OH}" viewBox="0 0 {OW} {OH}"><defs>{defs}</defs>'
                 f'<rect width="{OW}" height="{OH}" fill="#000"/>'
@@ -322,12 +332,12 @@ class Ctx: pass
 
 
 _ovc = {}
-def svg_img(svg, mode="RGB"):
+def svg_img(svg, mode="RGB", scale=1.0):
     """SVG string -> PIL image straight from the cairo surface (no PNG encode/decode)."""
     from cairosvg.surface import PNGSurface
     from cairosvg.parser import Tree
     from PIL import Image
-    s = PNGSurface(Tree(bytestring=svg.encode()), None, 96); s.cairo.flush()
+    s = PNGSurface(Tree(bytestring=svg.encode()), None, 96, scale=scale); s.cairo.flush()
     im = Image.frombuffer("RGBA", (s.cairo.get_width(), s.cairo.get_height()), bytes(s.cairo.get_data()), "raw", "BGRa", 0, 1)
     return im.convert("RGB") if mode == "RGB" else im
 
@@ -344,8 +354,17 @@ def render_frame(mod, sh, t, Tt, ctx, caps, tg, frame=0, size=None):
         dx, dy = noise(t * 9, 3) * shk, noise(t * 9, 7) * shk
         cam[1] += dx; cam[4] += dx; cam[2] += dy; cam[5] += dy
     cam = tuple(cam)
-    scene = frame_svg(body, cam, t, Tt, None, mod.RED, 0, getattr(mod, "DEFS", ""), tg, None, layer="scene")
-    img = svg_img(scene)
+    if isinstance(body, tuple):  # (background, foreground): background gets depth-of-field blur
+        from PIL import ImageFilter
+        bg, fg = body
+        dof = sh.get("dof", getattr(mod, "DOF", 2.5))
+        bimg = svg_img(frame_svg(bg, cam, t, Tt, None, mod.RED, 0, getattr(mod, "DEFS", ""), tg, None, layer="bg"), scale=0.5)
+        if dof > 0: bimg = bimg.filter(ImageFilter.GaussianBlur(dof))
+        img = bimg.resize((OW, OH), Image.BILINEAR).convert("RGBA")
+        img.alpha_composite(svg_img(frame_svg(fg, cam, t, Tt, None, mod.RED, 0, getattr(mod, "DEFS", ""), tg, None, layer="fg"), "RGBA"))
+        img = img.convert("RGB")
+    else:
+        img = svg_img(frame_svg(body, cam, t, Tt, None, mod.RED, 0, getattr(mod, "DEFS", ""), tg, None, layer="scene"))
     lights = sh.get("lights", None)
     if callable(lights): lights = lights(t, Tt, ctx)
     zz, cx, cy = cam_xform(cam, t, Tt)

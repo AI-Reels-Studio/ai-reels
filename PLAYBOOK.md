@@ -65,29 +65,33 @@ assemble.sh prints each part's start time: use card1..card4 starts for chapters 
 ## 6. Thumbnail
 Render one strong frame (single focal point, the scariest moment, high contrast) with `anim.render_frame(mod, shot, t, T, ctx, None, t).save('thumb_frame.png')`, then `python3 ../../tools/thumbnail.py thumb_frame.png thumbnail.jpg "WHITE WORDS" "RED WORDS"` (2–4 words total). Look at it with Read.
 
+**Every Short needs its own portrait thumbnail too (never skip this; a Short went out without one on 2026-12-06).** For each Short render its scariest portrait frame with `ANIM_PORTRAIT=1` and `anim.render_frame(...)` → `short_<x>/thumb_frame.png`, then `python3 ../../tools/thumbnail_short.py short_<x>/thumb_frame.png thumb_<slug>_<n>.jpg "WHITE WORDS" "RED WORDS"` (1080x1920, 2–4 words, the threat's face above the text band). Look at each with Read.
+
 ## 7. Quality checks (must pass before posting)
 - **Compare against the MINIMUM QUALITY BAR** (top of this file) using `docs/reference/minimum_standard_frames.jpg`. Below the bar = fix or don't post.
 - `ffmpeg -v error -i long.mp4 -f null -` decodes cleanly; same for each short.
 - Loudness: long ≈ -16 LUFS, Shorts ≈ -14 LUFS, peak below -1 dBFS (`-af ebur128=peak=true`).
 - Tile 12 frames of the long video and 4 of each Short and LOOK at them: no blank/black stretches, captions readable, characters visible.
 - Long video 15–21 min; Shorts 38–50 s, 1080x1920.
+- One thumbnail file exists for the long video AND for each Short (`thumb_<slug>.jpg` + `thumb_<slug>_1..4.jpg`), each under 2 MB.
 If a check fails, fix and re-render that part. If it can't be fixed, post nothing and report.
 
 ## 8. Upload + schedule
 - GitHub refuses files over 100 MB: `../../tools/fit100.sh long.mp4 long_<slug>.mp4` (single-pass re-encode to ~92 MB only if needed; ~5 min).
-- File names without spaces: `long_<slug>.mp4`, `thumb_<slug>.jpg`, `short_<slug>_<n>.mp4`.
-- `../../tools/publish.sh <YYYY-MM-DD>-<slug> long_<slug>.mp4 thumb_<slug>.jpg short_<slug>_1.mp4 short_<slug>_2.mp4 short_<slug>_3.mp4 short_<slug>_4.mp4` → force-pushes them to the branch `media` (folder `<tag>/`, replacing last week's files) and prints raw.githubusercontent.com URLs (each should show 200/206). GitHub Releases are NOT allowed from this session type; don't use them.
+- File names without spaces: `long_<slug>.mp4`, `thumb_<slug>.jpg`, `short_<slug>_<n>.mp4`, `thumb_<slug>_<n>.jpg`.
+- `../../tools/publish.sh <YYYY-MM-DD>-<slug> long_<slug>.mp4 thumb_<slug>.jpg short_<slug>_1.mp4 short_<slug>_2.mp4 short_<slug>_3.mp4 short_<slug>_4.mp4 thumb_<slug>_1.jpg thumb_<slug>_2.jpg thumb_<slug>_3.jpg thumb_<slug>_4.jpg` → force-pushes them to the branch `media` (folder `<tag>/`, replacing last week's files) and prints raw.githubusercontent.com URLs (each should show 200/206). GitHub Releases are NOT allowed from this session type; don't use them.
 - Metricool copies each file to its own storage when the post is created, so overwriting the media branch next week is safe. Create all the week's posts in the same run, right after publishing.
 - Schedule with Metricool `createScheduledPost`, blogId **7601775**, timezone Australia/Sydney, `autoPublish: true`, `draft: false`. **YouTube only** (no Instagram: on Metricool Free every network counts as a separate post, and only YouTube helps monetisation).
 - **Use the full 20 posts a month, never more.** Build `used.json` = posts already published or scheduled per calendar month, counted per network (getScheduledPosts over this month and next month; count `len(providers)` for PUBLISHED/PENDING posts, skip failed). Then `python3 ../../tools/quota.py <next Monday YYYY-MM-DD> used.json` prints exactly which slots to fill: Wed 16:00 = long video, Mon/Tue/Thu/Fri 16:00 = Shorts (best days first: Thu, Fri, Tue, Mon). Normally that's all 5 slots; in months with 5 Wednesdays it drops a Short or two. Schedule exactly those slots, in story order (Short 1 = story with the strongest hook goes first on the earliest Short slot).
 - If a Short slot isn't used, keep that Short's file anyway (it stays in the media branch for the week).
   - Long video: providers `[{"network":"youtube"}]`, media `[long URL]`, `videoThumbnailUrl` = thumbnail URL (if Metricool rejects it with VIDEO_THUMBNAIL_NOT_APPLICABLE, retry without it), text = description, `youtubeData: {"title": ..., "type": "video", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "FILM_ANIMATION", "tags": [...]}`.
-  - Each Short: providers `[{"network":"youtube"}]`, media `[short URL]`, `youtubeData: {"title": "<≤50 chars, one emoji max>", "type": "short", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "FILM_ANIMATION"}`, `firstCommentText` = the pinned-comment question.
+  - Each Short: providers `[{"network":"youtube"}]`, media `[short URL]`, **`videoThumbnailUrl` = that Short's `thumb_<slug>_<n>.jpg` URL (required)**, `youtubeData: {"title": "<≤50 chars, one emoji max>", "type": "short", "privacy": "public", "madeForKids": false, "isAiGeneratedContent": true, "category": "FILM_ANIMATION"}`, `firstCommentText` = the pinned-comment question.
+  - Thumbnails: if Metricool rejects a post with VIDEO_THUMBNAIL_NOT_APPLICABLE, schedule it again without `videoThumbnailUrl`, and in the final message list each post that went out without a thumbnail with its thumbnail's raw URL and the YouTube Studio steps (Content → Shorts → the Short → Details → Thumbnail → Upload file → Save), so Eddie can add it by hand. Never drop a thumbnail silently.
   - Long description: a keyword-rich first line (setting + "horror stories animated"), an engagement question, chapters, "These stories are fictional. Animated horror stories.", 4–6 hashtags. Short descriptions: one teaser line + "Full video on the channel." + "This story is fictional." + #shorts #horror #scarystories.
 - After scheduling, call `getScheduledPosts` for the week and confirm every planned post is there, and that no month goes over 20.
 
 ## 9. Record + report
 - Append the 4 new rows to `docs/used-horror-ideas.md`; add a line to `docs/log.md` (date, title, theme, 4 Short titles, release tag).
 - Commit and push the new `videos/<...>/` code (NOT the .mp4/.wav/.png files; .gitignore covers them) and the docs.
-- Final message (SendUserMessage): the week's titles and post times (1 long + up to 4 Shorts) and how many of the month's 20 posts are used, the thumbnail, anything that went wrong. Keep it short and plain.
+- Final message (SendUserMessage): the week's titles and post times (1 long + up to 4 Shorts) and how many of the month's 20 posts are used, the thumbnails (long + each Short), any post that went out without a thumbnail, anything that went wrong. Keep it short and plain.
 - Also pull last week's numbers from Metricool (views, watch minutes, subscribers gained via getAnalyticsDataByMetrics, brand 7601775) and add one line to `docs/log.md`; if a theme clearly outperformed, prefer similar themes next week.

@@ -86,6 +86,17 @@ def main():
     now = dt.datetime.now(dt.timezone.utc)
     failed = False
     tokens = {}
+    if check:
+        for ch, var in CHANNELS.items():
+            if os.environ.get("YT_CLIENT_ID") and os.environ.get(var):
+                try:
+                    access_token(ch)
+                    print(f"YouTube login OK: {ch}")
+                except RuntimeError as e:
+                    print(f"YouTube login FAILED: {ch}: {e}")
+                    failed = True
+            else:
+                print(f"YouTube login missing: {ch}")
     for item in queue:
         if item.get("platform") != "youtube" or item.get("video_id"):
             continue

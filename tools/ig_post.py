@@ -99,6 +99,16 @@ def main():
     queue = json.load(open(path, encoding="utf-8"))
     now = dt.datetime.now(dt.timezone.utc)
     failed = False
+    if check:
+        for acct in ACCOUNTS:
+            if not use_account(acct):
+                print(f"Instagram login missing: @{acct}")
+                continue
+            try:
+                print(f"Instagram login OK: @{whoami()['username']} ({acct})")
+            except RuntimeError as e:
+                print(f"Instagram login FAILED: @{acct}: {e}")
+                failed = True
     for item in queue:
         if item.get("media_id") or item.get("platform", "instagram") != "instagram":
             continue

@@ -22,6 +22,7 @@ jobs:
       - name: Post due Reels
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: "17841451943808467"   # @oddarchive124
         run: python3 tools/ig_post.py instagram/queue.json ${{ inputs.check_only && '--check' || '' }}
       - name: Save what was posted
         if: always()

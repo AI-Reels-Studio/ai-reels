@@ -11,8 +11,12 @@ Instagram publishes immediately, so the schedule comes from post_at + the workfl
 """
 import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
-API = "https://graph.instagram.com/v23.0"
-TOKEN = os.environ.get("IG_TOKEN", "")
+TOKEN = os.environ.get("IG_TOKEN", "").strip()
+# Instagram-Login tokens start with "IG" and use graph.instagram.com; tokens from the
+# Unified/Facebook login (system-user tokens, start with "EA") use graph.facebook.com.
+API = ("https://graph.instagram.com/v23.0" if TOKEN.startswith("IG")
+       else "https://graph.facebook.com/v23.0")
+IG_USER_ID = os.environ.get("IG_USER_ID", "")
 
 
 def call(method, path, **params):
@@ -60,7 +64,13 @@ def main():
     path = sys.argv[1]
     check = "--check" in sys.argv
     queue = json.load(open(path, encoding="utf-8"))
-    me = call("GET", "me", fields="user_id,username")
+    if API.startswith("https://graph.instagram.com"):
+        me = call("GET", "me", fields="user_id,username")
+    else:
+        if not IG_USER_ID:
+            sys.exit("IG_USER_ID is not set")
+        me = call("GET", IG_USER_ID, fields="username")
+        me["user_id"] = IG_USER_ID
     print("token OK for @" + me["username"])
     now = dt.datetime.now(dt.timezone.utc)
     failed = False

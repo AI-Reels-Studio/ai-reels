@@ -48,5 +48,34 @@
     "thumbnail_url": "https://raw.githubusercontent.com/AI-Reels-Studio/ai-reels/media-oddarchive/reels/oa-05-beer-flood-cover.jpg",
     "made_for_kids": false,
     "privacy": "public"
+  },
+  {
+    "id": "cs-2026-12-07-doorbell-3am",
+    "account": "creepystudio124",
+    "post_at": "2026-12-07T22:11:00+11:00",
+    "video_url": "https://raw.githubusercontent.com/AI-Reels-Studio/ai-reels/media-creepystudio/reels/cs-2026-12-07-doorbell-3am.mp4",
+    "cover_url": "https://raw.githubusercontent.com/AI-Reels-Studio/ai-reels/media-creepystudio/reels/cs-2026-12-07-doorbell-3am-cover.jpg",
+    "caption": "My doorbell camera filmed me leaving at 3 a.m. I was asleep upstairs 🚪\n\nWatch the door frame at 3:40. Who came home? 👇\nThis story is fictional. Animated horror story, made with AI (animation and voice).\n\n#horror #scarystories #creepy #animatedhorror #shorts",
+    "first_comment": "Did you notice it had to duck to get through the door? 👀 Is it still in the house?"
+  },
+  {
+    "id": "cs-2026-12-07-doorbell-3am-yt",
+    "platform": "youtube",
+    "channel": "creepystudio",
+    "post_at": "2026-12-07T22:11:00+11:00",
+    "video_url": "https://raw.githubusercontent.com/AI-Reels-Studio/ai-reels/media-creepystudio/reels/cs-2026-12-07-doorbell-3am.mp4",
+    "title": "I Watched Myself Leave the House at 3 AM 🚪",
+    "description": "My doorbell camera filmed me walking out of my house at 3 a.m., barefoot, while I was asleep upstairs. The next night it filmed me again, and at 3:40 something came home wearing my face.\nWho came back through the door? 👇\nThis story is fictional. Animated horror story.\n#shorts #horror #scarystories #creepy #animatedhorror",
+    "tags": [
+      "horror",
+      "scary stories",
+      "creepy",
+      "animated horror",
+      "doorbell camera"
+    ],
+    "category_id": "1",
+    "thumbnail_url": "https://raw.githubusercontent.com/AI-Reels-Studio/ai-reels/media-creepystudio/reels/cs-2026-12-07-doorbell-3am-cover.jpg",
+    "made_for_kids": false,
+    "privacy": "public"
   }
 ]

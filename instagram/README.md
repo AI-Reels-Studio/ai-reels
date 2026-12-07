@@ -8,6 +8,11 @@ GitHub Actions posts the Reels in `queue.json` to Instagram with the official In
 - Every Reel is posted with Instagram's AI label (`is_ai_generated`).
 - Media files live on the `media-oddarchive` branch of AI-Reels-Studio/ai-reels (raw.githubusercontent.com links).
 
+## Queue a new Reel (both platforms, one command)
+
+`tools/queue_reel.py` uploads the video + cover to the channel's media branch and adds the Instagram item and the YouTube item to this queue (see `python3 tools/queue_reel.py -h`). Creepy Studios YouTube stays on Metricool for now, so it only adds the YouTube item there with `--youtube`.
+Accounts: `oddarchive124` (secret `IG_TOKEN`) and `creepystudio124` (secret `IG_TOKEN_CREEPY`); the check run prints "Instagram login OK" for each.
+
 ## YouTube (same queue)
 
 `tools/yt_post.py` uploads queue items that have `"platform": "youtube"` when they are due, with the AI (altered or synthetic) label on.

@@ -27,3 +27,11 @@
 
 ## Theme rotation (do in order, skip any already used in used-horror-ideas.md)
 Christmas/Winter → Scariest of 2026 (best-of re-edit of earlier stories) → New Home → Night Shift (new jobs) → Highway/Road Trip → Airbnb/Motel → Babysitting → School → Camping (lakes, not woods) → Apartment/Neighbours → Gym/Workout → Hospital/Care Home → Fast Food → Cruise/Ferry → repeat buckets with new settings.
+
+## What is getting views now (YouTube, Dec 2026)
+Full research: research-2026-12.md (project files: research/what-gets-views-2026-12.md).
+- **Interactive POV choice series** (each part ends on a choice, then "The Full Story (All Parts)" with chapters) is the breakout horror format: 2.0–2.6M views in 3 weeks. Ours = the **Your Call** series (series-your-call.md / creepy-studios/series-your-call.md).
+- **A named legend or monster from a specific place** (a Kuwaiti jinn wedding, Indian village witches): 1–5.6M each. English versions of lesser-known world legends are a gap; fine for long videos, told as legends, never "TRUE".
+- **Compilations with chapters** remain the long-form backbone (Mr. Nightmare road-trip compilation 991K in 2 weeks).
+- Shorts and long videos are recommended separately now: Shorts only feed long videos through the Related video link, description link and an open question.
+- Money: Shorts ≈ $0.07–0.20 per 1,000 views; 11k–26k Shorts views earn what 1k long-form views earn. Long-form is the income.

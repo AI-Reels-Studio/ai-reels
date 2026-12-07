@@ -60,3 +60,13 @@ The car wash Short v4 (examples/shorts/carwash4, docs/reference/minimum_standard
 
 **Thumbnails**
 - Render with `anim.render_frame` (so the thumbnail gets the same lighting/grade). The scariest moment, one focal point (the threat facing the viewer or the victim), high contrast, 2–4 words (white + one red), no arrows, no exaggerated mouths.
+
+## Platform research rules (from 2026-12-07, see research-2026-12.md / research/what-gets-views-2026-12.md)
+While `creepy-studios/retention-test.md` is running, its rules win on Short structure and timing; everything below applies on top.
+1. **Judge videos by engaged views, viewed-vs-swiped and avg % viewed** at 48 h, never by the public view count (public views count from the first frame since 24 Aug 2026; money and YPP use engaged views).
+2. **Shorts open on the threat or strangest image, with sound, at 0.0 s.** No "normal life" set-up line. Target 28–35 s (under 30 s gets the most reach and clicks to long videos), seamless loop.
+3. **End Shorts on a question viewers can answer** (a choice, a guess, yes/no), and put the same question in the first comment. No "subscribe" lines.
+4. **Bridge every Short to the newest long video:** queue with `--full-video <long URL>` (first description line "▶ Full story: …") and end on an open question the long video answers. Eddie sets the Related video in YouTube Studio when he can (no API field for it).
+5. **Long videos: the title + thumbnail promise one thing and the first 30 s delivers it.** Chapters on every long video, 8+ min. Eddie runs YouTube Studio "Test & Compare" (up to 3 thumbnails/titles) on each long video when he can; it is optional and free.
+6. **Titles name a specific threat or legend and a specific place** (a named thing beats a generic "scary story"); still never "TRUE" for fiction, still varied per originality-rules.md.
+7. **Instagram:** write the caption's first line with the words people would search ("scary doorbell story", "weird history"), 3–5 niche hashtags, no other-app watermarks, AI label on. Write stories people want to send to a friend. Use Trial Reels (`--trial auto`) for a second hook version of a story.

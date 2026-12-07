@@ -6,7 +6,7 @@
 
 IG_TOKEN (repository secret) is a long-lived Instagram user token for the account.
 Each queue item: id, post_at (ISO 8601 with offset), video_url, cover_url (public JPEG or ""),
-caption, first_comment, and once posted: posted_at, media_id, permalink (written back by this script).
+caption, first_comment, optional trial ("SS_PERFORMANCE" or "MANUAL"), and once posted: posted_at, media_id, permalink (written back by this script).
 Instagram publishes immediately, so the schedule comes from post_at + the workflow's cron.
 """
 import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
@@ -64,9 +64,19 @@ def post(uid, item):
                   share_to_feed="true", is_ai_generated="true")
     if item.get("cover_url"):
         params["cover_url"] = item["cover_url"]
+    if item.get("trial"):
+        # Trial Reel: shown to non-followers first. SS_PERFORMANCE = Instagram shares it with
+        # followers automatically if it does well; MANUAL = graduate it in the app.
+        params["trial_params"] = json.dumps({"graduation_strategy": item["trial"]})
     try:
         cid = call("POST", f"{uid}/media", **params)["id"]
     except RuntimeError as e:
+        if "trial_params" in params and "trial" in str(e).lower():
+            # Trial Reels not available for this account: post it as a normal Reel instead.
+            print("Trial Reel not accepted; posting as a normal Reel")
+            params.pop("trial_params")
+            cid = call("POST", f"{uid}/media", **params)["id"]
+            return finish(uid, cid, item)
         if "is_ai_generated" not in str(e):
             raise
         # API version without the AI-label field: keep the disclosure in the caption instead.
@@ -74,6 +84,10 @@ def post(uid, item):
         params.pop("is_ai_generated")
         params["caption"] = params["caption"] + "\n\nMade with AI (animation and voice)."
         cid = call("POST", f"{uid}/media", **params)["id"]
+    return finish(uid, cid, item)
+
+
+def finish(uid, cid, item):
     for _ in range(90):
         st = call("GET", cid, fields="status_code,status")
         if st.get("status_code") == "FINISHED":

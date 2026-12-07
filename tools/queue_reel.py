@@ -131,6 +131,11 @@ def main():
     ap.add_argument("--caption"), ap.add_argument("--caption-file")
     ap.add_argument("--first-comment", default="")
     ap.add_argument("--tags", default="", help="comma-separated YouTube tags")
+    ap.add_argument("--full-video", default="",
+                    help="URL of the long video this Short leads to; becomes the first line of the YouTube description")
+    ap.add_argument("--trial", choices=["auto", "manual"],
+                    help="post the Instagram Reel as a Trial Reel (non-followers first); "
+                         "auto = Instagram shares it with followers if it performs well")
     ap.add_argument("--youtube", action="store_true", help="also queue YouTube for creepystudio")
     ap.add_argument("--no-instagram", action="store_true")
     ap.add_argument("--no-youtube", action="store_true")
@@ -142,6 +147,8 @@ def main():
     want_yt = not a.no_youtube and (yt_default or a.youtube)
     description = read(a.description, a.description_file)
     caption = read(a.caption, a.caption_file) or description
+    if a.full_video:
+        description = f"\u25b6 Full story: {a.full_video}\n\n{description or ''}".rstrip()
     if len(a.title) > 100:
         sys.exit("YouTube title is over 100 characters")
     if caption.count("#") > 5:
@@ -170,6 +177,8 @@ def main():
     if want_ig:
         items.append({"id": ig_id, "account": account, "post_at": a.post_at, "video_url": video_url,
                       "cover_url": cover_url, "caption": caption, "first_comment": a.first_comment})
+        if a.trial:
+            items[-1]["trial"] = {"auto": "SS_PERFORMANCE", "manual": "MANUAL"}[a.trial]
     if want_yt:
         items.append({"id": yt_id, "platform": "youtube", "channel": a.channel, "post_at": a.post_at,
                       "video_url": video_url, "title": a.title, "description": description,

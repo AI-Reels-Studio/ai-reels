@@ -1,0 +1,128 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>AI Reels Poster upload script</title><style>body{font-family:system-ui;margin:20px}pre{font-size:11px;line-height:1.3}</style></head><body><h3>AI Reels Poster - complete upload script (tools/yt_post.py)</h3><p>Source: https://github.com/AI-Reels-Studio/ai-reels/blob/main/tools/yt_post.py</p><pre>#!/usr/bin/env python3
+&quot;&quot;&quot;Free YouTube uploader (YouTube Data API v3), run by GitHub Actions from the same queue as Instagram.
+
+Queue items with &quot;platform&quot;: &quot;youtube&quot; are uploaded when due:
+  id, platform=&quot;youtube&quot;, channel (&quot;oddarchive&quot; | &quot;creepystudio&quot;), post_at, video_url (public mp4),
+  title, description, tags [..], category_id (&quot;27&quot; Education, &quot;24&quot; Entertainment, &quot;1&quot; Film),
+  thumbnail_url (optional JPEG), made_for_kids (false), privacy (&quot;public&quot;)
+Secrets: YT_CLIENT_ID, YT_CLIENT_SECRET (one Google OAuth client) and one refresh token per channel:
+  YT_REFRESH_ODDARCHIVE, YT_REFRESH_CREEPY.
+Every upload declares altered/synthetic content (AI) via status.containsSyntheticMedia.
+Note: until Google approves the project&#x27;s API audit, YouTube keeps API uploads private.
+Quota: 10,000 units/day per project, an upload costs ~1,600, so about 6 uploads a day.
+&quot;&quot;&quot;
+import datetime as dt, json, os, sys, tempfile, urllib.error, urllib.parse, urllib.request
+
+CHANNELS = {&quot;oddarchive&quot;: &quot;YT_REFRESH_ODDARCHIVE&quot;, &quot;creepystudio&quot;: &quot;YT_REFRESH_CREEPY&quot;}
+
+
+def http(req, timeout=300):
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            body = r.read()
+            return r, (json.loads(body) if body else {})
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f&quot;YouTube API {e.code}: {e.read().decode()[:400]}&quot;)
+
+
+def access_token(channel):
+    refresh = os.environ.get(CHANNELS[channel], &quot;&quot;).strip()
+    if not refresh:
+        return None
+    data = urllib.parse.urlencode(dict(
+        client_id=os.environ[&quot;YT_CLIENT_ID&quot;], client_secret=os.environ[&quot;YT_CLIENT_SECRET&quot;],
+        refresh_token=refresh, grant_type=&quot;refresh_token&quot;)).encode()
+    _, j = http(urllib.request.Request(&quot;https://oauth2.googleapis.com/token&quot;, data=data))
+    return j[&quot;access_token&quot;]
+
+
+def download(url, suffix):
+    f = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+    with urllib.request.urlopen(url, timeout=300) as r:
+        f.write(r.read())
+    f.close()
+    return f.name
+
+
+def upload(tok, item):
+    path = download(item[&quot;video_url&quot;], &quot;.mp4&quot;)
+    size = os.path.getsize(path)
+    meta = {
+        &quot;snippet&quot;: {&quot;title&quot;: item[&quot;title&quot;][:100], &quot;description&quot;: item.get(&quot;description&quot;, &quot;&quot;),
+                    &quot;tags&quot;: item.get(&quot;tags&quot;, []), &quot;categoryId&quot;: item.get(&quot;category_id&quot;, &quot;27&quot;)},
+        &quot;status&quot;: {&quot;privacyStatus&quot;: item.get(&quot;privacy&quot;, &quot;public&quot;),
+                   &quot;selfDeclaredMadeForKids&quot;: bool(item.get(&quot;made_for_kids&quot;, False)),
+                   &quot;containsSyntheticMedia&quot;: True},
+    }
+    init = urllib.request.Request(
+        &quot;https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&amp;part=snippet,status&quot;,
+        data=json.dumps(meta).encode(), method=&quot;POST&quot;,
+        headers={&quot;Authorization&quot;: f&quot;Bearer {tok}&quot;, &quot;Content-Type&quot;: &quot;application/json; charset=UTF-8&quot;,
+                 &quot;X-Upload-Content-Type&quot;: &quot;video/mp4&quot;, &quot;X-Upload-Content-Length&quot;: str(size)})
+    r, _ = http(init)
+    loc = r.headers[&quot;Location&quot;]
+    with open(path, &quot;rb&quot;) as fh:
+        put = urllib.request.Request(loc, data=fh.read(), method=&quot;PUT&quot;,
+                                     headers={&quot;Authorization&quot;: f&quot;Bearer {tok}&quot;, &quot;Content-Type&quot;: &quot;video/mp4&quot;})
+    _, video = http(put, timeout=900)
+    vid = video[&quot;id&quot;]
+    if item.get(&quot;thumbnail_url&quot;):
+        try:
+            jpg = download(item[&quot;thumbnail_url&quot;], &quot;.jpg&quot;)
+            req = urllib.request.Request(
+                f&quot;https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}&quot;,
+                data=open(jpg, &quot;rb&quot;).read(), method=&quot;POST&quot;,
+                headers={&quot;Authorization&quot;: f&quot;Bearer {tok}&quot;, &quot;Content-Type&quot;: &quot;image/jpeg&quot;})
+            http(req)
+        except RuntimeError as e:
+            print(&quot;  thumbnail not set (channel may need phone verification):&quot;, e)
+    return vid, video.get(&quot;status&quot;, {}).get(&quot;privacyStatus&quot;, &quot;&quot;)
+
+
+def main():
+    path = sys.argv[1]
+    check = &quot;--check&quot; in sys.argv
+    queue = json.load(open(path, encoding=&quot;utf-8&quot;))
+    now = dt.datetime.now(dt.timezone.utc)
+    failed = False
+    tokens = {}
+    if check:
+        for ch, var in CHANNELS.items():
+            if os.environ.get(&quot;YT_CLIENT_ID&quot;) and os.environ.get(var):
+                try:
+                    access_token(ch)
+                    print(f&quot;YouTube login OK: {ch}&quot;)
+                except RuntimeError as e:
+                    print(f&quot;YouTube login FAILED: {ch}: {e}&quot;)
+                    failed = True
+            else:
+                print(f&quot;YouTube login missing: {ch}&quot;)
+    for item in queue:
+        if item.get(&quot;platform&quot;) != &quot;youtube&quot; or item.get(&quot;video_id&quot;):
+            continue
+        ch = item.get(&quot;channel&quot;, &quot;oddarchive&quot;)
+        if not os.environ.get(&quot;YT_CLIENT_ID&quot;) or not os.environ.get(CHANNELS.get(ch, &quot;&quot;), &quot;&quot;):
+            print(f&quot;{item[&#x27;id&#x27;]}: no YouTube login configured for {ch}, skipped&quot;)
+            continue
+        due = dt.datetime.fromisoformat(item[&quot;post_at&quot;]) &lt;= now
+        print(f&quot;{item[&#x27;id&#x27;]} YouTube/{ch}: {&#x27;DUE&#x27; if due else &#x27;waiting&#x27;} ({item[&#x27;post_at&#x27;]})&quot;)
+        if not due or check:
+            continue
+        try:
+            tokens.setdefault(ch, access_token(ch))
+            vid, privacy = upload(tokens[ch], item)
+        except (RuntimeError, KeyError) as e:
+            print(&quot;  FAILED:&quot;, e)
+            failed = True
+            continue
+        item.update(posted_at=now.isoformat(timespec=&quot;seconds&quot;), video_id=vid,
+                    url=f&quot;https://youtube.com/shorts/{vid}&quot;, privacy_result=privacy)
+        print(&quot;  uploaded:&quot;, item[&quot;url&quot;], f&quot;({privacy})&quot;)
+        json.dump(queue, open(path, &quot;w&quot;, encoding=&quot;utf-8&quot;), ensure_ascii=False, indent=2)
+    if failed:
+        sys.exit(1)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre></body></html>

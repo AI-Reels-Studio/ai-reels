@@ -11,6 +11,9 @@
 <p>It does not collect, read, store, sell or share any data about viewers or any other YouTube users. Login tokens are stored only as encrypted GitHub Actions secrets for our own repository.</p>
 <h2>YouTube</h2>
 <p>This tool uses YouTube API Services. By using it you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. See also the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Access can be revoked at any time at <a href="https://security.google.com/settings/security/permissions">Google security settings</a>.</p>
+<h2>Storage and deletion</h2>
+<p>The only things stored are our own upload queue (video titles, descriptions, scheduled times, and the resulting video IDs and links) in our GitHub repository, and the OAuth refresh token for each of our channels as an encrypted GitHub Actions secret. No data from any other YouTube user is ever stored.</p>
+<p>To delete: revoking access at <a href="https://myaccount.google.com/permissions">Google Account permissions</a> immediately stops all access, and the stored refresh token is deleted from GitHub secrets within 7 days of revocation or on request. Queue entries can be deleted at any time by the channel owner. Access tokens are never stored; they expire after one hour.</p>
 <h2>Contact</h2>
 <p>Questions: open an issue at <a href="https://github.com/AI-Reels-Studio/ai-reels">github.com/AI-Reels-Studio/ai-reels</a>.</p>
 </body></html>

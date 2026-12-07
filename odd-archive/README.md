@@ -49,3 +49,11 @@ python3 tools/queue_reel.py --channel oddarchive --id oa-<NN>-<slug> \
 ```
 
 Default slot: 2 PM Sydney, one Reel a day at most. The GitHub workflow posts both when due (AI label on both). YouTube uploads are private until Google approves the API audit. Long-form videos: add `--no-instagram` (Instagram gets a 60–90 s vertical cut instead).
+
+## Platform research rules (from 2026-12-07)
+Full research: `research/what-gets-views-2026-12.md` in project files (repo: creepy-studio/docs/research-2026-12.md). Also follow the "Platform research rules" at the end of the Creepy Studios style guide.
+- **Long-form is the money engine.** History/education long videos earn about $15–18 per 1,000 views, Shorts about $0.07–0.20. Aim for one 8–12 min landscape episode a week (chapters, on-screen sources, 8+ min for mid-rolls), built like 03-pig-war.
+- **Shorts are trailers for the long episodes.** Open on the strangest result at 0.0 s, end on an open question the long episode answers, and queue them with `--full-video <long URL>`. Eddie sets the Related video in YouTube Studio when he can.
+- **Titles name the strangest specific thing and the place** ("A Wave of Molasses Killed 21 People"). Long videos: one clear promise that the first 30 s pays off; Eddie can run Test & Compare on thumbnails/titles (free).
+- **Instagram:** first caption line = search words ("weird history", the event's name), 3–5 hashtags, sources in the caption; `--trial auto` for a second hook version.
+- Judge each video at 48 h on engaged views, viewed-vs-swiped and % viewed, not public views.

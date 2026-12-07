@@ -21,6 +21,7 @@ BAIT = ["shocking", "insane", "you won't believe", "won't believe", "gone wrong"
 def shape(t):
     t0 = re.sub(r"[^\w\s'?:]", "", t).strip()
     low = t0.lower()
+    if re.search(r"\bpart \d+\b", low): return "series"   # a "Your Call" series part (series-your-call.md)
     if t0.endswith("?"): return "question"
     if re.match(r"^(never|don'?t|if you|if your|always|do not)\b", low): return "rule"
     if re.match(r"^\d", low): return "number"
@@ -53,7 +54,8 @@ def main():
     if os.path.exists(log):
         rows = [l.split("|") for l in open(log) if l.startswith("|") and not l.startswith("|---") and "Title" not in l]
     recent = [r[3].strip() for r in rows[-3:] if len(r) > 3]
-    if recent and recent[-1] == sh: fails.append(f"same title shape as the last upload ({sh}); pick another shape")
+    # Parts of one series may follow each other once (P1, P2), but never 3 in a row.
+    if recent and recent[-1] == sh and sh != "series": fails.append(f"same title shape as the last upload ({sh}); pick another shape")
     if recent.count(sh) >= 2: fails.append(f"title shape '{sh}' used {recent.count(sh)}x in the last 3")
     for r in rows:
         if len(r) > 2 and r[2].strip().lower() == title.lower(): fails.append("title already used")

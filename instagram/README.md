@@ -27,3 +27,8 @@ Accounts: `oddarchive124` (secret `IG_TOKEN`) and `creepystudio124` (secret `IG_
 `channel` is `oddarchive` or `creepystudio`. Secrets: `YT_CLIENT_ID`, `YT_CLIENT_SECRET` (one Google OAuth client), `YT_REFRESH_ODDARCHIVE`, `YT_REFRESH_CREEPY`.
 A channel with no refresh token is skipped. Until Google approves the project's free API audit, YouTube keeps API uploads private.
 Quota: about 6 uploads a day for the whole project.
+
+## Trial Reels and "full story" links (from 2026-12-07)
+- `--trial auto` on `tools/queue_reel.py` posts the Instagram Reel as a **Trial Reel**: Instagram shows it to non-followers first and shares it with followers automatically if it performs well (`trial_params.graduation_strategy = SS_PERFORMANCE`; `--trial manual` = graduate it yourself in the app). If the account can't use Trial Reels yet, `ig_post.py` posts it as a normal Reel. Use it for a second hook version of a story, or to test a new format on cold viewers.
+- `--full-video <URL>` puts "▶ Full story: <URL>" as the first line of the YouTube description, so every Short leads to the long video.
+- Captions: first line = the words people would search, 3–5 niche hashtags, no watermarks, AI label (automatic).

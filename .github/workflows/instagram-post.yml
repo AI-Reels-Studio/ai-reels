@@ -1,4 +1,4 @@
-name: Post Instagram Reels
+name: Post Reels and Shorts (Instagram + YouTube)
 on:
   schedule:
     - cron: "*/30 * * * *"   # every 30 min: posts whatever in instagram/queue.json is due
@@ -26,12 +26,20 @@ jobs:
           IG_TOKEN_CREEPY: ${{ secrets.IG_TOKEN_CREEPY }}
           IG_USER_ID_CREEPY: ${{ vars.IG_USER_ID_CREEPY }}   # @creepystudio124 (repo variable)
         run: python3 tools/ig_post.py instagram/queue.json ${{ inputs.check_only && '--check' || '' }}
+      - name: Upload due YouTube Shorts
+        if: always()
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_ODDARCHIVE: ${{ secrets.YT_REFRESH_ODDARCHIVE }}
+          YT_REFRESH_CREEPY: ${{ secrets.YT_REFRESH_CREEPY }}
+        run: python3 tools/yt_post.py instagram/queue.json ${{ inputs.check_only && '--check' || '' }}
       - name: Save what was posted
         if: always()
         run: |
           if ! git diff --quiet instagram/queue.json; then
             git config user.name "Creepy Studio Bot"
             git config user.email "bot@creepystudio.local"
-            git commit -am "Instagram: mark posted Reels"
+            git commit -am "Queue: mark posted Reels/Shorts"
             git push
           fi

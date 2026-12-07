@@ -100,7 +100,7 @@ def main():
     now = dt.datetime.now(dt.timezone.utc)
     failed = False
     for item in queue:
-        if item.get("media_id"):
+        if item.get("media_id") or item.get("platform", "instagram") != "instagram":
             continue
         acct = item.get("account", "oddarchive124")
         if not use_account(acct):

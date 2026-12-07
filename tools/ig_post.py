@@ -38,7 +38,16 @@ def post(uid, item):
                   share_to_feed="true", is_ai_generated="true")
     if item.get("cover_url"):
         params["cover_url"] = item["cover_url"]
-    cid = call("POST", f"{uid}/media", **params)["id"]
+    try:
+        cid = call("POST", f"{uid}/media", **params)["id"]
+    except RuntimeError as e:
+        if "is_ai_generated" not in str(e):
+            raise
+        # API version without the AI-label field: keep the disclosure in the caption instead.
+        print("AI label field not accepted; disclosing AI use in the caption")
+        params.pop("is_ai_generated")
+        params["caption"] = params["caption"] + "\n\nMade with AI (animation and voice)."
+        cid = call("POST", f"{uid}/media", **params)["id"]
     for _ in range(90):
         st = call("GET", cid, fields="status_code,status")
         if st.get("status_code") == "FINISHED":

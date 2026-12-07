@@ -23,7 +23,7 @@ At step 7 (QA), open `docs/reference/minimum_standard_frames.jpg` and the tiled 
 
 ## 0. Setup (5 min)
 ```
-cd <repo> && ./setup.sh          # deps, Kokoro voice model, fonts, sound kit
+cd <repo>/creepy-studio && ./setup.sh          # deps, Kokoro voice model, fonts, sound kit
 export STUDIO_ENGINE=$PWD/engine PYTHONPATH=$PWD/engine
 mkdir -p videos/<YYYY-MM-DD>-<slug> && cd videos/<YYYY-MM-DD>-<slug>
 ```

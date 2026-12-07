@@ -11,12 +11,28 @@ Instagram publishes immediately, so the schedule comes from post_at + the workfl
 """
 import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
+# One token + Instagram user id per account. Odd Archive keeps the original IG_TOKEN / IG_USER_ID.
+ACCOUNTS = {
+    "oddarchive124": ("IG_TOKEN", "IG_USER_ID"),
+    "creepystudio124": ("IG_TOKEN_CREEPY", "IG_USER_ID_CREEPY"),
+}
 TOKEN = os.environ.get("IG_TOKEN", "").strip()
 # Instagram-Login tokens start with "IG" and use graph.instagram.com; tokens from the
 # Unified/Facebook login (system-user tokens, start with "EA") use graph.facebook.com.
 API = ("https://graph.instagram.com/v23.0" if TOKEN.startswith("IG")
        else "https://graph.facebook.com/v23.0")
 IG_USER_ID = os.environ.get("IG_USER_ID", "")
+
+
+def use_account(name):
+    """Switch TOKEN / API / IG_USER_ID to the queue item's account. Returns False if not configured."""
+    global TOKEN, API, IG_USER_ID
+    tok_var, id_var = ACCOUNTS.get(name, ACCOUNTS["oddarchive124"])
+    TOKEN = os.environ.get(tok_var, "").strip()
+    IG_USER_ID = os.environ.get(id_var, "")
+    API = ("https://graph.instagram.com/v23.0" if TOKEN.startswith("IG")
+           else "https://graph.facebook.com/v23.0")
+    return bool(TOKEN)
 
 
 def call(method, path, **params):
@@ -31,6 +47,16 @@ def call(method, path, **params):
             return json.load(r)
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"Instagram API {e.code}: {e.read().decode()[:400]}")
+
+
+def whoami():
+    if API.startswith("https://graph.instagram.com"):
+        return call("GET", "me", fields="user_id,username")
+    if not IG_USER_ID:
+        raise RuntimeError("Instagram user id not set for this account")
+    me = call("GET", IG_USER_ID, fields="username")
+    me["user_id"] = IG_USER_ID
+    return me
 
 
 def post(uid, item):
@@ -68,26 +94,26 @@ def post(uid, item):
 
 
 def main():
-    if not TOKEN:
-        sys.exit("IG_TOKEN secret is not set")
     path = sys.argv[1]
     check = "--check" in sys.argv
     queue = json.load(open(path, encoding="utf-8"))
-    if API.startswith("https://graph.instagram.com"):
-        me = call("GET", "me", fields="user_id,username")
-    else:
-        if not IG_USER_ID:
-            sys.exit("IG_USER_ID is not set")
-        me = call("GET", IG_USER_ID, fields="username")
-        me["user_id"] = IG_USER_ID
-    print("token OK for @" + me["username"])
     now = dt.datetime.now(dt.timezone.utc)
     failed = False
     for item in queue:
         if item.get("media_id"):
             continue
+        acct = item.get("account", "oddarchive124")
+        if not use_account(acct):
+            print(f"{item['id']}: no token configured for @{acct}, skipped")
+            continue
+        try:
+            me = whoami()
+        except RuntimeError as e:
+            print(f"{item['id']}: token check failed for @{acct}: {e}")
+            failed = True
+            continue
         due = dt.datetime.fromisoformat(item["post_at"]) <= now
-        print(f"{item['id']}: {'DUE' if due else 'waiting'} ({item['post_at']})")
+        print(f"{item['id']} @{me['username']}: {'DUE' if due else 'waiting'} ({item['post_at']})")
         if not due or check:
             continue
         try:

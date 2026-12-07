@@ -36,3 +36,16 @@ Landscape 1920x1080, ~8 min, split into parts (p0 cold open + 5 chapters), each 
 
 ## Episodes
 See `used-ideas.md`.
+
+
+## Posting (every Reel, free)
+When an episode's vertical Reel is finished and has passed the originality gate, queue it for **both** the Odd Archive Instagram (@oddarchive124) and the Odd Archive YouTube channel in one step, from the repo root:
+
+```
+python3 tools/queue_reel.py --channel oddarchive --id oa-<NN>-<slug> \
+  --video <reel.mp4> --cover <thumbnail 1080x1920 .jpg> --post-at <YYYY-MM-DDT14:00:00+11:00> \
+  --title "<YouTube title>" --description-file <yt_description.txt> \
+  --caption-file <ig_caption.txt> --first-comment "<question>" --tags "weird history,history,true story"
+```
+
+Default slot: 2 PM Sydney, one Reel a day at most. The GitHub workflow posts both when due (AI label on both). YouTube uploads are private until Google approves the API audit. Long-form videos: add `--no-instagram` (Instagram gets a 60–90 s vertical cut instead).

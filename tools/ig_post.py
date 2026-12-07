@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Free Instagram Reel poster (Instagram API with Instagram Login), run by GitHub Actions.
+
+  python3 tools/ig_post.py instagram/queue.json          # post every queued Reel that is due
+  python3 tools/ig_post.py instagram/queue.json --check  # only check the token and list what is due
+
+IG_TOKEN (repository secret) is a long-lived Instagram user token for the account.
+Each queue item: id, post_at (ISO 8601 with offset), video_url, cover_url (public JPEG or ""),
+caption, first_comment, and once posted: posted_at, media_id, permalink (written back by this script).
+Instagram publishes immediately, so the schedule comes from post_at + the workflow's cron.
+"""
+import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+
+TOKEN = os.environ.get("IG_TOKEN", "").strip()
+# Instagram-Login tokens start with "IG" and use graph.instagram.com; tokens from the
+# Unified/Facebook login (system-user tokens, start with "EA") use graph.facebook.com.
+API = ("https://graph.instagram.com/v23.0" if TOKEN.startswith("IG")
+       else "https://graph.facebook.com/v23.0")
+IG_USER_ID = os.environ.get("IG_USER_ID", "")
+
+
+def call(method, path, **params):
+    params["access_token"] = TOKEN
+    q = urllib.parse.urlencode(params)
+    if method == "GET":
+        req = urllib.request.Request(f"{API}/{path}?{q}")
+    else:
+        req = urllib.request.Request(f"{API}/{path}", data=q.encode(), method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Instagram API {e.code}: {e.read().decode()[:400]}")
+
+
+def post(uid, item):
+    params = dict(media_type="REELS", video_url=item["video_url"], caption=item["caption"],
+                  share_to_feed="true", is_ai_generated="true")
+    if item.get("cover_url"):
+        params["cover_url"] = item["cover_url"]
+    try:
+        cid = call("POST", f"{uid}/media", **params)["id"]
+    except RuntimeError as e:
+        if "is_ai_generated" not in str(e):
+            raise
+        # API version without the AI-label field: keep the disclosure in the caption instead.
+        print("AI label field not accepted; disclosing AI use in the caption")
+        params.pop("is_ai_generated")
+        params["caption"] = params["caption"] + "\n\nMade with AI (animation and voice)."
+        cid = call("POST", f"{uid}/media", **params)["id"]
+    for _ in range(90):
+        st = call("GET", cid, fields="status_code,status")
+        if st.get("status_code") == "FINISHED":
+            break
+        if st.get("status_code") in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"processing failed: {st}")
+        time.sleep(10)
+    else:
+        raise RuntimeError("timed out waiting for Instagram to process the video")
+    mid = call("POST", f"{uid}/media_publish", creation_id=cid)["id"]
+    link = call("GET", mid, fields="permalink").get("permalink", "")
+    if item.get("first_comment"):
+        try:
+            call("POST", f"{mid}/comments", message=item["first_comment"])
+        except RuntimeError as e:
+            print("first comment failed:", e)
+    return mid, link
+
+
+def main():
+    if not TOKEN:
+        sys.exit("IG_TOKEN secret is not set")
+    path = sys.argv[1]
+    check = "--check" in sys.argv
+    queue = json.load(open(path, encoding="utf-8"))
+    if API.startswith("https://graph.instagram.com"):
+        me = call("GET", "me", fields="user_id,username")
+    else:
+        if not IG_USER_ID:
+            sys.exit("IG_USER_ID is not set")
+        me = call("GET", IG_USER_ID, fields="username")
+        me["user_id"] = IG_USER_ID
+    print("token OK for @" + me["username"])
+    now = dt.datetime.now(dt.timezone.utc)
+    failed = False
+    for item in queue:
+        if item.get("media_id"):
+            continue
+        due = dt.datetime.fromisoformat(item["post_at"]) <= now
+        print(f"{item['id']}: {'DUE' if due else 'waiting'} ({item['post_at']})")
+        if not due or check:
+            continue
+        try:
+            mid, link = post(me["user_id"], item)
+        except RuntimeError as e:
+            print("  FAILED:", e)
+            failed = True
+            continue
+        item.update(posted_at=now.isoformat(timespec="seconds"), media_id=mid, permalink=link)
+        print("  posted:", link)
+        json.dump(queue, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    if failed:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

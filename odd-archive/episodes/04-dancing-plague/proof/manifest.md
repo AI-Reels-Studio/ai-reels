@@ -1,0 +1,13 @@
+# Proof of work: 04-dancing-plague
+made: 2026-12-07T04:40:17Z
+engine: own code (pipeline/engine), own story, own animation
+
+## files (sha256)
+4b61514d185bbed23b59b410f01f26518b4ab8c402317e3d9c4fb1509ba38a06  s_lines.json
+4b61514d185bbed23b59b410f01f26518b4ab8c402317e3d9c4fb1509ba38a06  s_lines.v0432.json
+6b37feba52f88d46e278fd2b6c2010e6177c1a0bcaf5c9963323e2ac8a1ac7d4  make_jig.py
+fe0d46195a3c847c5d6336d7ed1961bbf3b75c36637d0c254f669e571e190453  story_short.py
+110cfe3dff7ba415582fc431fb52d7ab009e07c0832f115a395bd7bebb0df377  story_short.v0436.py
+fe0d46195a3c847c5d6336d7ed1961bbf3b75c36637d0c254f669e571e190453  story_short.v0438.py
+cff5bacb27cc2c78fabd53c615d7a82475502683c1c23f420e6be58ecf5abc84  story_short.v1.py
+0176a5356f6f979b0a7f8e160306b045a7afa6d6265cfd29ad32a9c352757d83  thumb.py

@@ -1,0 +1,35 @@
+name: Post Instagram Reels
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 min: posts whatever in instagram/queue.json is due
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: "Only check the token and list the queue"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: instagram-post
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    if: ${{ github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post due Reels
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: "17841451943808467"   # @oddarchive124
+        run: python3 tools/ig_post.py instagram/queue.json ${{ inputs.check_only && '--check' || '' }}
+      - name: Save what was posted
+        if: always()
+        run: |
+          if ! git diff --quiet instagram/queue.json; then
+            git config user.name "Creepy Studio Bot"
+            git config user.email "bot@creepystudio.local"
+            git commit -am "Instagram: mark posted Reels"
+            git push
+          fi

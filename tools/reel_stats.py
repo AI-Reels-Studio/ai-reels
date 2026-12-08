@@ -14,6 +14,7 @@ import datetime as dt, json, os, sys, urllib.error, urllib.parse, urllib.request
 
 ACCOUNTS = [("Odd Archive", "oddarchive124", "IG_TOKEN", "IG_USER_ID"),
             ("Creepy Studios", "creepystudio124", "IG_TOKEN_CREEPY", "IG_USER_ID_CREEPY")]
+ERRORS = {}
 WANT = ["views", "reach", "saved", "shares", "likes", "comments", "follows", "profile_visits", "ig_reels_avg_watch_time"]
 
 
@@ -39,7 +40,8 @@ def insights(tok, mid, missing):
         for m in WANT:
             if m in missing: continue
             try: out.update(parse(get(tok, f"{mid}/insights", metric=m)))
-            except RuntimeError: missing.add(m)
+            except RuntimeError as e:
+                missing.add(m); ERRORS.setdefault(str(e)[:200], m)
         return out
 
 
@@ -60,22 +62,24 @@ def account_report(label, user, tok, uid):
     missing, rows = set(), []
     for m in media:
         s = insights(tok, m["id"], missing)
-        v = s.get("views") or s.get("reach") or 0
-        sv, sh = s.get("saved") or 0, s.get("shares") or 0
+        v = s.get("views") or s.get("reach")
+        sv, sh = s.get("saved"), s.get("shares")
         rows.append(dict(date=m["timestamp"][:10], title=(m.get("caption") or "").split("\n")[0][:60].replace("|", "/"),
                          link=m.get("permalink", ""), views=v, saves=sv, sends=sh, likes=s.get("likes", m.get("like_count", 0)),
                          comments=s.get("comments", m.get("comments_count", 0)), follows=s.get("follows"),
-                         score=per_k(sv + sh, v), watch=s.get("ig_reels_avg_watch_time")))
-    rows.sort(key=lambda r: (r["score"] is not None, r["score"] or 0, r["views"]), reverse=True)
+                         score=per_k(sv + sh, v) if None not in (sv, sh, v) else None, watch=s.get("ig_reels_avg_watch_time")))
+    rows.sort(key=lambda r: (r["score"] is not None, r["score"] or 0, r["views"] or 0), reverse=True)
     lines += ["Sorted by (saves + sends) per 1,000 views. Reels under 48 h old are too early to judge.", "",
               "| Posted | Reel | Views | Saves | Sends | Likes | Comments | Follows | Saves+sends /1k | Avg watch s |",
               "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         w = round(r["watch"] / 1000, 1) if isinstance(r["watch"], (int, float)) else ""
-        lines.append(f"| {r['date']} | [{r['title'] or 'Reel'}]({r['link']}) | {r['views']} | {r['saves']} | {r['sends']} | {r['likes']} | "
+        b = lambda x: "" if x is None else x
+        lines.append(f"| {r['date']} | [{r['title'] or 'Reel'}]({r['link']}) | {b(r['views'])} | {b(r['saves'])} | {b(r['sends'])} | {r['likes']} | "
                      f"{r['comments']} | {'' if r['follows'] is None else r['follows']} | {'' if r['score'] is None else r['score']} | {w} |")
     if missing:
         lines += ["", f"Instagram would not give: {', '.join(sorted(missing))} (token permission or metric not offered for Reels)."]
+        lines += [f"Instagram said: `{e}`" for e in list(ERRORS)[:2]]
     return lines + [""]
 
 

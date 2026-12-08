@@ -1,0 +1,32 @@
+name: Instagram scoreboard (saves + sends)
+on:
+  schedule:
+    - cron: "30 2 * * 0"   # Sunday 1:30 PM Sydney, before the weekly review
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: instagram-post   # never runs at the same time as the poster (both push to main)
+  cancel-in-progress: false
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    if: ${{ github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the scoreboard
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: "17841451943808467"   # @oddarchive124
+          IG_TOKEN_CREEPY: ${{ secrets.IG_TOKEN_CREEPY }}
+          IG_USER_ID_CREEPY: "17841459484578265"   # @creepystudio124
+        run: python3 tools/reel_stats.py stats/instagram.md
+      - name: Save it
+        run: |
+          git add stats/instagram.md
+          if ! git diff --cached --quiet; then
+            git config user.name "Creepy Studio Bot"
+            git config user.email "bot@creepystudio.local"
+            git commit -m "Stats: Instagram scoreboard"
+            git pull --rebase -q && git push
+          fi

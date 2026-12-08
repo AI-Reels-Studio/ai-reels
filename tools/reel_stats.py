@@ -59,6 +59,13 @@ def account_report(label, user, tok, uid):
     except RuntimeError as e:
         return lines + [f"Could not read the account: {e}", ""]
     lines += [f"Followers: **{prof.get('followers_count', '?')}** · posts: {prof.get('media_count', '?')}", ""]
+    kind = "Instagram-login token (IG...)" if tok.startswith("IG") else "Facebook/system-user token (EA...)"
+    try:
+        if tok.startswith("IG"): perms = "not listed for this token type"
+        else: perms = ", ".join(sorted(p["permission"] for p in get(tok, "me/permissions").get("data", []) if p.get("status") == "granted")) or "none"
+    except RuntimeError as e:
+        perms = f"could not list ({str(e)[:120]})"
+    lines += [f"Token: {kind}; granted: {perms}", ""]
     missing, rows = set(), []
     for m in media:
         s = insights(tok, m["id"], missing)

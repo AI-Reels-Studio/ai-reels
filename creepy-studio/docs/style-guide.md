@@ -70,3 +70,6 @@ While `creepy-studios/retention-test.md` is running, its rules win on Short stru
 5. **Long videos: the title + thumbnail promise one thing and the first 30 s delivers it.** Chapters on every long video, 8+ min. Eddie runs YouTube Studio "Test & Compare" (up to 3 thumbnails/titles) on each long video when he can; it is optional and free.
 6. **Titles name a specific threat or legend and a specific place** (a named thing beats a generic "scary story"); still never "TRUE" for fiction, still varied per originality-rules.md.
 7. **Instagram:** write the caption's first line with the words people would search ("scary doorbell story", "weird history"), 3–5 niche hashtags, no other-app watermarks, AI label on. Write stories people want to send to a friend. Use Trial Reels (`--trial auto`) for a second hook version of a story.
+
+## Save and send rules (from 2026-12-08)
+Every Reel also follows `../../save-and-send.md`: score by saves + sends (not likes), one save/send ask at the end of the Instagram caption (Creepy Studios: a send that fits the story), captions talk to the viewer, chapter tracker with a hidden last chapter in long videos.

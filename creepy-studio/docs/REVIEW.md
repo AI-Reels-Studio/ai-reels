@@ -19,7 +19,8 @@ Anything else may be tuned with evidence, **including the narration style** (v4'
    - channel: YTEV01 subscribers, YTEV05 gained, YTEV06 lost, YTEV02 views; traffic sources YTTS01/YTTS02
 2. **Update `docs/metrics.csv`** (one row per video per review date: date, title, type short/long, published, views, watch_min, avg_view_s, likes, comments, shares, plus the video's tags from docs/used-horror-ideas.md: setting, threat, format, title style, length).
 3. **Score each video** against the channel's own median of the same type (Shorts vs long):
-   - Shorts: views, avg view duration ÷ length (≈ % viewed), likes+comments+shares per 1k views.
+   - Shorts: views, avg view duration ÷ length (≈ % viewed), **shares per 1k views** (the engagement score; likes count least, see ../../save-and-send.md), comments per 1k views.
+   - Instagram: read `stats/instagram.md` (the Sunday scoreboard): rank by (saves + sends) per 1k views and follows per Reel; copy the format of the top Reels.
    - Long: views, avg view duration, watch minutes, subs gained in the 7 days after posting.
    Mark top and bottom performers. Videos younger than 72 h are "too early" — note them, don't judge them.
 4. **Find patterns** (only claim a pattern with ≥ 3 videos on each side, or one huge outlier marked "hunch"): settings, threat types, hook styles, title wording, thumbnail words, length, posting day, music/sound choices, shot mix. Read a few comments if available to see what viewers reacted to.

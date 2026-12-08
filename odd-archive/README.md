@@ -57,3 +57,6 @@ Full research: `research/what-gets-views-2026-12.md` in project files (repo: cre
 - **Titles name the strangest specific thing and the place** ("A Wave of Molasses Killed 21 People"). Long videos: one clear promise that the first 30 s pays off; Eddie can run Test & Compare on thumbnails/titles (free).
 - **Instagram:** first caption line = search words ("weird history", the event's name), 3–5 hashtags, sources in the caption; `--trial auto` for a second hook version.
 - Judge each video at 48 h on engaged views, viewed-vs-swiped and % viewed, not public views.
+
+## Save and send rules (from 2026-12-08)
+Every Reel also follows `../save-and-send.md`: score by saves + sends (not likes), one save/send ask at the end of the Instagram caption (Odd Archive: a save, plus one extra fact not in the video), captions talk to the viewer, chapter tracker with a hidden last chapter in long videos.

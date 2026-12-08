@@ -17,7 +17,7 @@ Creepy Studios YouTube still goes through Metricool (PLAYBOOK) until Google appr
 so for --channel creepystudio the YouTube item is only added with --youtube.
 Until that audit passes, API uploads to YouTube stay private.
 """
-import argparse, json, os, shutil, subprocess, sys, tempfile, time, urllib.request
+import argparse, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 
 REPO = "AI-Reels-Studio/ai-reels"
 CHANNELS = {
@@ -153,6 +153,8 @@ def main():
         sys.exit("YouTube title is over 100 characters")
     if caption.count("#") > 5:
         sys.exit("Instagram caption has more than 5 hashtags")
+    if not re.search(r"\b(save|send|share)\b", caption, re.I):
+        print("WARNING: the Instagram caption has no save/send line (see save-and-send.md, rule 2)", file=sys.stderr)
 
     root = sh("git", "rev-parse", "--show-toplevel")
     qpath = os.path.join(root, "instagram", "queue.json")

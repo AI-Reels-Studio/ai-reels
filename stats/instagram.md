@@ -1,4 +1,4 @@
-# Instagram scoreboard (2026-12-08 13:49 Sydney)
+# Instagram scoreboard (2026-12-08 13:54 Sydney)
 
 Judge Reels by saves and sends (shares) per 1,000 views and by follows, not by likes.
 
@@ -14,8 +14,8 @@ Sorted by (saves + sends) per 1,000 views. Reels under 48 h old are too early to
 | 2026-12-07 | [A wave of molasses killed 21 people 🍯](https://www.instagram.com/reel/Dgov3b0Cp9n/) |  |  |  | 0 | 1 |  |  |  |
 
 Instagram would not give: comments, follows, ig_reels_avg_watch_time, likes, profile_visits, reach, saved, shares, views (token permission or metric not offered for Reels).
-Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"AdhYmLyHlDlZMx7VcPdw_U_"}}`
-Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"A7R5agVDR7tR81c_xfuU2a0"}}`
+Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"AvGUztXCBnL6NBfPDmdEtRQ"}}`
+Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"AVruOAf0srLCpYKKLk88Qqy"}}`
 
 ## Creepy Studios (@creepystudio124)
 
@@ -41,6 +41,6 @@ Sorted by (saves + sends) per 1,000 views. Reels under 48 h old are too early to
 | 2026-10-23 | [If Your Mum Calls You at 3AM, Don’t Answer](https://www.instagram.com/reel/De0ufS0vTN8/) |  |  |  | 21 | 0 |  |  |  |
 
 Instagram would not give: comments, follows, ig_reels_avg_watch_time, likes, profile_visits, reach, saved, shares, views (token permission or metric not offered for Reels).
-Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"AdhYmLyHlDlZMx7VcPdw_U_"}}`
-Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"A7R5agVDR7tR81c_xfuU2a0"}}`
+Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"AvGUztXCBnL6NBfPDmdEtRQ"}}`
+Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"AVruOAf0srLCpYKKLk88Qqy"}}`
 

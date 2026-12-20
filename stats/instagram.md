@@ -1,4 +1,4 @@
-# Instagram scoreboard (2026-12-13 15:10 Sydney)
+# Instagram scoreboard (2026-12-20 14:03 Sydney)
 
 Judge Reels by saves and sends (shares) per 1,000 views and by follows, not by likes.
 
@@ -12,13 +12,13 @@ Sorted by (saves + sends) per 1,000 views. Reels under 48 h old are too early to
 
 | Posted | Reel | Views | Saves | Sends | Likes | Comments | Follows | Saves+sends /1k | Avg watch s |
 |---|---|---|---|---|---|---|---|---|---|
-| 2026-12-08 | [Australia went to war with emus, and lost 🪶](https://www.instagram.com/reel/DgrD8DPqGJ8/) |  |  |  | 10 | 1 |  |  |  |
+| 2026-12-08 | [Australia went to war with emus, and lost 🪶](https://www.instagram.com/reel/DgrD8DPqGJ8/) |  |  |  | 9 | 1 |  |  |  |
 | 2026-12-07 | [London's deadliest pint 🍺](https://www.instagram.com/reel/DgpSyczIcK3/) |  |  |  | 1 | 1 |  |  |  |
 | 2026-12-07 | [A wave of molasses killed 21 people 🍯](https://www.instagram.com/reel/Dgov3b0Cp9n/) |  |  |  | 0 | 1 |  |  |  |
 
 Instagram would not give: comments, follows, ig_reels_avg_watch_time, likes, profile_visits, reach, saved, shares, views (token permission or metric not offered for Reels).
-Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"A7l4rej8cddqVU4mlnytZV1"}}`
-Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"APewQGwCsZEmygNTuQtGvkF"}}`
+Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"Am8DwdVEMtYDQgxYXhbiWYJ"}}`
+Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"AO_nKeZBXubRAAt9ctYXlo6"}}`
 
 ## Creepy Studios (@creepystudio124)
 
@@ -46,6 +46,6 @@ Sorted by (saves + sends) per 1,000 views. Reels under 48 h old are too early to
 | 2026-10-23 | [If Your Mum Calls You at 3AM, Don’t Answer](https://www.instagram.com/reel/De0ufS0vTN8/) |  |  |  | 21 | 0 |  |  |  |
 
 Instagram would not give: comments, follows, ig_reels_avg_watch_time, likes, profile_visits, reach, saved, shares, views (token permission or metric not offered for Reels).
-Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"A7l4rej8cddqVU4mlnytZV1"}}`
-Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"APewQGwCsZEmygNTuQtGvkF"}}`
+Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"Am8DwdVEMtYDQgxYXhbiWYJ"}}`
+Instagram said: `400: {"error":{"message":"(#10) Application does not have permission for this action","code":10,"type":"OAuthException","fbtrace_id":"AO_nKeZBXubRAAt9ctYXlo6"}}`
 
